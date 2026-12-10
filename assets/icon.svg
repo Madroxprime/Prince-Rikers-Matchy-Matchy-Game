@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="28" fill="#14182e"/>
+  <circle cx="96" cy="28" r="14" fill="#fde68a" opacity="0.9"/>
+  <!-- Riker ears -->
+  <polygon points="30,52 38,24 54,44" fill="#eab06b"/>
+  <polygon points="98,52 90,24 74,44" fill="#eab06b"/>
+  <polygon points="35,48 40,30 50,43" fill="#fde6c4"/>
+  <polygon points="93,48 88,30 78,43" fill="#fde6c4"/>
+  <!-- Head -->
+  <ellipse cx="64" cy="66" rx="36" ry="30" fill="#eab06b"/>
+  <!-- Tabby stripes -->
+  <path d="M56 40 L60 49 M64 38 L64 49 M72 40 L68 49" stroke="#be7a38" stroke-width="3" stroke-linecap="round"/>
+  <!-- White chest / muzzle -->
+  <ellipse cx="64" cy="76" rx="18" ry="13" fill="#fff7ed"/>
+  <path d="M44 92 Q64 114 84 92 L80 116 L48 116 Z" fill="#fff7ed"/>
+  <!-- Teal collar -->
+  <path d="M36 90 Q64 102 92 90" stroke="#14b8a6" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <circle cx="64" cy="98" r="5" fill="#fbbf24"/>
+  <!-- Eyes -->
+  <circle cx="50" cy="62" r="5" fill="#1e293b"/>
+  <circle cx="78" cy="62" r="5" fill="#1e293b"/>
+  <circle cx="51.5" cy="60.5" r="1.8" fill="#ffffff"/>
+  <circle cx="79.5" cy="60.5" r="1.8" fill="#ffffff"/>
+  <!-- Nose & smile -->
+  <polygon points="61,70 67,70 64,74" fill="#fb7185"/>
+  <path d="M58 76 Q64 81 70 76" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg>

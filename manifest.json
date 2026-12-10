@@ -1,0 +1,18 @@
+{
+  "name": "Prince Riker's Matchy-Matchy",
+  "short_name": "Prince Riker",
+  "description": "Help Riker the orange & white cat make enough midnight clatter to wake Amanda up!",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14182e",
+  "theme_color": "#14182e",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

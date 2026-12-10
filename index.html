@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#14182e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Prince Riker" />
+  <title>Prince Riker's Matchy-Matchy</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icon.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Title / Level Select Screen -->
+    <section id="screen-home" class="screen active">
+      <header class="home-header">
+        <div class="badge-night">🌙 MIDNIGHT EDITION</div>
+        <h1>Prince Riker's<br /><span>Matchy-Matchy</span></h1>
+        <p class="subtitle">Help Riker clatter enough stuff to wake Amanda up!</p>
+      </header>
+
+      <div id="home-hero" class="home-hero">
+        <!-- Rendered by JS with Riker & Amanda SVG -->
+      </div>
+
+      <div class="level-select-wrap">
+        <div class="level-select-header">
+          <h2>Choose a Night</h2>
+          <span id="total-stars" class="stars-pill">★ 0 / 36</span>
+        </div>
+        <div id="level-grid" class="level-grid"></div>
+      </div>
+
+      <footer class="home-footer">
+        <button id="btn-play-next" class="btn-primary btn-large">Play Next Night</button>
+        <button id="btn-sound-home" class="btn-icon-text" aria-label="Toggle sound">🔊 Sound On</button>
+      </footer>
+    </section>
+
+    <!-- Active Gameplay Screen -->
+    <section id="screen-game" class="screen">
+      <!-- Top HUD -->
+      <header class="game-hud">
+        <button id="btn-back" class="hud-btn" aria-label="Back to levels">←</button>
+        <div class="hud-center">
+          <div class="hud-level-title" id="hud-level-title">Night 1: The Nightstand</div>
+          <div class="clatter-meter-wrap">
+            <div class="clatter-label">
+              <span id="hud-db-text">🔊 Planning Mayhem...</span>
+              <span id="hud-blocker-goal" class="blocker-goal-pill" style="display:none"></span>
+            </div>
+            <div class="clatter-bar-bg">
+              <div id="hud-clatter-bar" class="clatter-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+        <div class="hud-moves-box">
+          <span class="moves-num" id="hud-moves">18</span>
+          <span class="moves-lbl">MOVES</span>
+        </div>
+        <button id="btn-sound-game" class="hud-btn" aria-label="Toggle sound">🔊</button>
+      </header>
+
+      <!-- Cat-proofing legend / tip bar -->
+      <div id="level-tip-bar" class="level-tip-bar"></div>
+
+      <!-- Match-3 Board framed as Riker's Thought Bubble -->
+      <main id="thought-bubble-wrap" class="board-container thought-bubble-wrap">
+        <div id="game-board" class="game-board" role="grid" aria-label="Match 3 Board"></div>
+        <div class="thought-dots" aria-hidden="true">
+          <span class="dot-md"></span>
+          <span class="dot-sm"></span>
+          <span class="dot-xs"></span>
+        </div>
+      </main>
+
+      <!-- Bottom Scene: Bedroom / Room Stage -->
+      <div id="room-stage" class="room-stage">
+        <!-- Rendered dynamically by roomStage.js -->
+      </div>
+    </section>
+
+    <!-- Modals -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div id="modal-emoji" class="modal-emoji">🐱</div>
+        <h2 id="modal-title">Amanda Woke Up!</h2>
+        <div id="modal-stars" class="modal-stars">★★★</div>
+        <p id="modal-message">Riker jumped right into her arms!</p>
+        <div class="modal-actions">
+          <button id="modal-btn-primary" class="btn-primary">Next Night</button>
+          <button id="modal-btn-secondary" class="btn-secondary">Level Map</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
