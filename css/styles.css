@@ -913,3 +913,105 @@ html, body {
   font-size: 10px;
   color: var(--text-muted);
 }
+
+/* Poppy Gyroscope Hide & Seek */
+.poppy-container {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.poppy-container.hidden {
+  display: none;
+}
+
+.poppy-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.poppy-hud {
+  display: flex;
+  justify-content: space-between;
+  background: var(--bg-panel);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.poppy-status {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(148, 163, 184, 0.14);
+  color: #e2e8f0;
+}
+
+.poppy-status.warn {
+  background: rgba(239, 68, 68, 0.22);
+  color: #fca5a5;
+}
+
+.poppy-status.good {
+  background: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+}
+
+.poppy-tilt-btn {
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.poppy-stage {
+  flex: 1;
+  min-height: 240px;
+  position: relative;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(circle at 50% 20%, #232d56 0%, #0f1428 100%);
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  touch-action: none;
+}
+
+.poppy-target {
+  position: absolute;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
+  transition: left 0.2s ease, top 0.2s ease;
+}
+
+.poppy-prop {
+  position: absolute;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  z-index: 4;
+  pointer-events: none;
+  transition: transform 0.08s ease-out;
+}
+
+.poppy-prop .prop-icon {
+  font-size: 24px;
+}
+
+.poppy-prop .prop-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.85);
+}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'prince-riker-v26';
+const CACHE_NAME = 'prince-riker-v27';
 const ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const ASSETS = [
   './js/items.js',
   './js/levels.js',
   './js/unlockables.js',
+  './js/poppyGame.js',
   './js/roomStage.js'
 ];
 

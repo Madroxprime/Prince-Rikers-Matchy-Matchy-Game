@@ -2,6 +2,7 @@ import { ITEMS } from './items.js';
 import { LEVELS } from './levels.js';
 import { UNLOCKABLES } from './unlockables.js';
 import { RoomStage, renderHomeHero } from './roomStage.js';
+import { PoppyGame } from './poppyGame.js';
 import {
   ROWS,
   COLS,
@@ -36,6 +37,7 @@ let isBusy = false;
 let hintTimer = null;
 let hintCells = [];
 let pointerStart = null;
+let poppyInstance = null;
 
 // DOM
 const screenHome = document.getElementById('screen-home');
@@ -57,6 +59,7 @@ const tipBar = document.getElementById('level-tip-bar');
 const thoughtBubbleWrap = document.getElementById('thought-bubble-wrap');
 const boardEl = document.getElementById('game-board');
 const roomStageEl = document.getElementById('room-stage');
+const poppyContainer = document.getElementById('poppy-container');
 const roomStage = new RoomStage(roomStageEl);
 
 const modalOverlay = document.getElementById('modal-overlay');
@@ -194,6 +197,10 @@ function showStatsModal() {
 function showHome() {
   clearHint();
   roomStage.stopPacing();
+  if (poppyInstance) {
+    poppyInstance.destroy();
+    poppyInstance = null;
+  }
   screenGame.classList.remove('active');
   screenHome.classList.add('active');
   renderHome();
@@ -228,6 +235,39 @@ function renderHome() {
 
 async function startLevel(levelId) {
   currentLevel = LEVELS.find(l => l.id === levelId) || LEVELS[0];
+  if (poppyInstance) {
+    poppyInstance.destroy();
+    poppyInstance = null;
+  }
+
+  screenHome.classList.remove('active');
+  screenGame.classList.add('active');
+  modalOverlay.classList.add('hidden');
+  hudTitle.textContent = `Night ${currentLevel.id}: ${currentLevel.name}`;
+  tipBar.textContent = currentLevel.tip;
+
+  if (currentLevel.mode === 'poppy') {
+    thoughtBubbleWrap.style.display = 'none';
+    roomStageEl.style.display = 'none';
+    poppyContainer.classList.remove('hidden');
+    hudDbText.textContent = '🐾 Poppy Hide & Seek';
+    hudBar.style.width = '100%';
+    hudMoves.textContent = '🤫';
+    hudBlockerGoal.style.display = 'none';
+
+    poppyInstance = new PoppyGame(
+      poppyContainer,
+      currentLevel,
+      (stars, startles) => finishPoppyWin(stars, startles),
+      (found, needed) => finishPoppyLoss(found, needed)
+    );
+    return;
+  }
+
+  thoughtBubbleWrap.style.display = '';
+  roomStageEl.style.display = '';
+  poppyContainer.classList.add('hidden');
+
   board = createBoard(currentLevel);
   movesLeft = currentLevel.moves;
   dbCurrent = 0;
@@ -244,13 +284,7 @@ async function startLevel(levelId) {
   thoughtBubbleWrap.classList.add('intro-hidden');
   roomStageEl.classList.add('intro-hidden');
 
-  screenHome.classList.remove('active');
-  screenGame.classList.add('active');
-  modalOverlay.classList.add('hidden');
-
   roomStage.reset(Boolean(currentLevel.poppy), progress.accessory || 'none');
-  hudTitle.textContent = `Night ${currentLevel.id}: ${currentLevel.name}`;
-  tipBar.textContent = currentLevel.tip;
 
   updateHUD();
   renderBoard();
@@ -267,6 +301,54 @@ async function startLevel(levelId) {
   roomStage.startPacing();
   isBusy = false;
   scheduleHint();
+}
+
+function finishPoppyWin(stars, startles) {
+  const prevTotalStars = getTotalStars();
+  progress.stars[currentLevel.id] = Math.max(progress.stars[currentLevel.id] || 0, stars);
+  if (currentLevel.id >= progress.unlocked && currentLevel.id < LEVELS.length) {
+    progress.unlocked = currentLevel.id + 1;
+  }
+  saveProgress();
+  const newTotalStars = getTotalStars();
+  const newlyUnlocked = UNLOCKABLES.filter(u => u.stars > prevTotalStars && u.stars <= newTotalStars);
+
+  modalEmoji.textContent = '🐾';
+  modalTitle.textContent = 'Poppy Coaxed Out!';
+  modalStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+  modalMsg.style.whiteSpace = 'pre-line';
+  modalMsg.textContent =
+    (startles === 0 ? 'Pure stealth! Poppy wasn’t startled once!' : `Found Poppy with ${startles} startle${startles === 1 ? '' : 's'}!`) +
+    (newlyUnlocked.length ? `\n\n🎉 New Riker Unlock: ${newlyUnlocked.map(u => `${u.icon} ${u.name}`).join(', ')}!` : '');
+
+  modalBtnSecondary.style.display = '';
+  const hasNext = currentLevel.id < LEVELS.length;
+  modalBtnPrimary.textContent = hasNext ? `Next: Night ${currentLevel.id + 1}` : 'Play Again';
+  modalBtnPrimary.onclick = () => startLevel(hasNext ? currentLevel.id + 1 : 1);
+  modalBtnSecondary.textContent = 'Level Map';
+  modalBtnSecondary.onclick = () => {
+    modalOverlay.classList.add('hidden');
+    showHome();
+  };
+  modalOverlay.classList.remove('hidden');
+}
+
+function finishPoppyLoss(found, needed) {
+  modalBtnSecondary.style.display = '';
+  modalEmoji.textContent = '💨';
+  modalTitle.textContent = 'Poppy Bolted!';
+  modalStars.textContent = '☆☆☆';
+  modalMsg.style.whiteSpace = '';
+  modalMsg.textContent = `You found Poppy ${found} / ${needed} times before she got too startled. Try tilting even slower!`;
+
+  modalBtnPrimary.textContent = 'Try Night Again';
+  modalBtnPrimary.onclick = () => startLevel(currentLevel.id);
+  modalBtnSecondary.textContent = 'Level Map';
+  modalBtnSecondary.onclick = () => {
+    modalOverlay.classList.add('hidden');
+    showHome();
+  };
+  modalOverlay.classList.remove('hidden');
 }
 
 function updateHUD() {

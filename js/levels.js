@@ -199,21 +199,19 @@ export const LEVELS = [
   },
   {
     id: 13,
-    name: "Poppy's Prowl",
-    room: 'nightstand',
+    name: "Poppy's Hide & Seek",
+    mode: 'poppy',
     poppy: true,
-    moves: 10,
-    dbGoal: 65,
-    items: ['glasses', 'earbuds', 'catnipmouse', 'jingleball', 'socks'],
-    tip: 'Poppy joins the midnight hunt! Match her catnip mice & jingle balls.',
-    blockers: [
-      { r: 3, c: 2, kind: 'putty', hp: 1 },
-      { r: 3, c: 4, kind: 'putty', hp: 1 }
-    ]
+    poppyRounds: 3,
+    maxStartles: 4,
+    propCount: 4,
+    speedLimit: 1.5,
+    gyroJerkLimit: 9.5,
+    tip: 'Poppy Mode! Tilt your phone slowly to peek behind furniture & tap Poppy!'
   },
   {
     id: 14,
-    name: 'Shy Huntress',
+    name: 'House Keys Clatter',
     room: 'dresser',
     poppy: true,
     moves: 11,
@@ -230,21 +228,15 @@ export const LEVELS = [
   },
   {
     id: 15,
-    name: 'Jingle Ball Chaos',
-    room: 'desk',
+    name: 'Shy Huntress',
+    mode: 'poppy',
     poppy: true,
-    moves: 11,
-    dbGoal: 95,
-    goalBlocker: { kind: 'putty', label: 'Putty', icon: '🟢' },
-    items: ['keys', 'catnipmouse', 'jingleball', 'coffeepens', 'remote'],
-    tip: 'Goal: Clear all puttied items! Poppy bats jingle balls everywhere.',
-    blockers: [
-      { r: 3, c: 1, kind: 'putty', hp: 1 },
-      { r: 3, c: 3, kind: 'putty', hp: 1 },
-      { r: 3, c: 5, kind: 'putty', hp: 1 },
-      { r: 4, c: 2, kind: 'putty', hp: 1 },
-      { r: 4, c: 4, kind: 'putty', hp: 1 }
-    ]
+    poppyRounds: 4,
+    maxStartles: 3,
+    propCount: 5,
+    speedLimit: 1.25,
+    gyroJerkLimit: 7.5,
+    tip: 'Poppy Mode! Extra shy—move super gently or she darts away!'
   },
   {
     id: 16,
@@ -266,21 +258,15 @@ export const LEVELS = [
   },
   {
     id: 17,
-    name: 'Double Trouble',
-    room: 'nightstand',
+    name: 'Stealth Master',
+    mode: 'poppy',
     poppy: true,
-    moves: 12,
-    dbGoal: 120,
-    goalBlocker: { kind: 'padded', label: 'Pads', icon: '🛡️' },
-    items: ['keys', 'catnipmouse', 'jingleball', 'coffeepens', 'earbuds', 'glasses'],
-    tip: 'Goal: Clear all padded items! Riker & Poppy team up for big clatter.',
-    blockers: [
-      { r: 3, c: 1, kind: 'padded', hp: 2 },
-      { r: 3, c: 3, kind: 'padded', hp: 2 },
-      { r: 3, c: 5, kind: 'padded', hp: 2 },
-      { r: 4, c: 2, kind: 'tape', hp: 1 },
-      { r: 4, c: 4, kind: 'tape', hp: 1 }
-    ]
+    poppyRounds: 5,
+    maxStartles: 3,
+    propCount: 6,
+    speedLimit: 1.05,
+    gyroJerkLimit: 6.5,
+    tip: 'Poppy Mode! 6 hiding spots & super touchy—slowest tilt wins!'
   },
   {
     id: 18,
