@@ -1,6 +1,5 @@
 import { ITEMS } from './items.js';
 import { LEVELS } from './levels.js';
-import { sfx } from './audio.js';
 import { RoomStage, renderHomeHero } from './roomStage.js';
 import {
   ROWS,
@@ -18,6 +17,7 @@ import {
 } from './match3.js';
 
 const STORAGE_KEY = 'prince_riker_progress_v1';
+const STATS_KEY = 'prince_riker_stats_v1';
 
 // State
 let progress = loadProgress();
@@ -41,8 +41,7 @@ const homeHero = document.getElementById('home-hero');
 const levelGrid = document.getElementById('level-grid');
 const totalStarsEl = document.getElementById('total-stars');
 const btnPlayNext = document.getElementById('btn-play-next');
-const btnSoundHome = document.getElementById('btn-sound-home');
-const btnSoundGame = document.getElementById('btn-sound-game');
+const btnStatsHome = document.getElementById('btn-stats-home');
 const btnBack = document.getElementById('btn-back');
 
 const hudTitle = document.getElementById('hud-level-title');
@@ -76,10 +75,66 @@ function saveProgress() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
 }
 
-function updateSoundButtons() {
-  const muted = sfx.muted;
-  btnSoundHome.textContent = muted ? '🔇 Muted' : '🔊 Sound On';
-  btnSoundGame.textContent = muted ? '🔇' : '🔊';
+function loadStats() {
+  try {
+    const raw = localStorage.getItem(STATS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return [];
+}
+
+function recordPlayStat(won, stars) {
+  const stats = loadStats();
+  stats.push({
+    night: currentLevel.id,
+    won,
+    stars,
+    db: dbCurrent,
+    goalDb: currentLevel.dbGoal,
+    movesUsed: currentLevel.moves - movesLeft,
+    totalMoves: currentLevel.moves,
+    at: new Date().toISOString()
+  });
+  // Keep last 200 runs
+  if (stats.length > 200) stats.splice(0, stats.length - 200);
+  localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+}
+
+function showStatsModal() {
+  const stats = loadStats();
+  modalEmoji.textContent = '📊';
+  modalTitle.textContent = 'Play Stats';
+  modalStars.textContent = `${stats.length} Runs Recorded`;
+
+  if (stats.length === 0) {
+    modalMsg.textContent = 'No completed nights yet. Play a night to log moves & dB scores!';
+  } else {
+    const recent = stats.slice(-6).reverse().map(s =>
+      `N${s.night}: ${s.stars}★ • ${s.db} dB (${s.movesUsed}/${s.totalMoves} moves)`
+    ).join('\n');
+    modalMsg.style.whiteSpace = 'pre-line';
+    modalMsg.textContent = recent;
+  }
+
+  modalBtnPrimary.textContent = 'Copy All Stats (CSV)';
+  modalBtnPrimary.onclick = async () => {
+    const header = 'night,won,stars,db,goalDb,movesUsed,totalMoves,at';
+    const rows = stats.map(s => `${s.night},${s.won},${s.stars},${s.db},${s.goalDb},${s.movesUsed},${s.totalMoves},${s.at}`);
+    const csv = [header, ...rows].join('\n');
+    try {
+      await navigator.clipboard.writeText(csv);
+      modalBtnPrimary.textContent = 'Copied!';
+    } catch {
+      modalBtnPrimary.textContent = 'Copy Failed';
+    }
+  };
+  modalBtnSecondary.textContent = 'Close';
+  modalBtnSecondary.onclick = () => {
+    modalMsg.style.whiteSpace = '';
+    modalBtnSecondary.textContent = 'Level Map';
+    modalOverlay.classList.add('hidden');
+  };
+  modalOverlay.classList.remove('hidden');
 }
 
 function showHome() {
@@ -166,7 +221,7 @@ async function startLevel(levelId) {
 function updateHUD() {
   if (dbRevealed) {
     hudDbText.textContent = `🔊 ${dbCurrent} / ${currentLevel.dbGoal} dB`;
-    const maxForBar = Math.round(currentLevel.dbGoal * 1.75);
+    const maxForBar = Math.round(currentLevel.dbGoal * 3.0);
     const pct = Math.min(100, Math.round((dbCurrent / maxForBar) * 100));
     hudBar.style.width = `${pct}%`;
   } else {
@@ -317,7 +372,6 @@ boardEl.addEventListener('pointerup', (e) => {
   if (!pos) return;
 
   if (!isSwappable(board[pos.r][pos.c])) {
-    sfx.playInvalid();
     selected = null;
     renderBoard();
     return;
@@ -348,14 +402,12 @@ boardEl.addEventListener('pointerup', (e) => {
 async function attemptSwap(a, b) {
   if (isBusy) return;
   if (!isSwappable(board[a.r][a.c]) || !isSwappable(board[b.r][b.c])) {
-    sfx.playInvalid();
     renderBoard();
     return;
   }
 
   clearHint();
   isBusy = true;
-  sfx.playSwap();
 
   const cellA = board[a.r][a.c];
   const cellB = board[b.r][b.c];
@@ -368,7 +420,6 @@ async function attemptSwap(a, b) {
   if (isBoosterCombo) {
     movesLeft--;
     updateHUD();
-    sfx.playBooster();
     const res = activateBoosterSwap(board, a, b, currentLevel.items);
     await handleClearResult(res);
     await runCascades();
@@ -378,7 +429,6 @@ async function attemptSwap(a, b) {
 
   const matches = findMatches(board);
   if (matches.length === 0) {
-    sfx.playInvalid();
     swapRaw(board, a, b);
     renderBoard();
     isBusy = false;
@@ -407,7 +457,6 @@ async function handleClearResult(res) {
 
   // Telegraph any triggered special boosters before they detonate!
   if (res.triggeredBoosters && res.triggeredBoosters.length > 0) {
-    sfx.playBooster();
     if (navigator.vibrate) navigator.vibrate([18, 30, 25]);
     telegraphBoosters(res.triggeredBoosters, res.clearedCells);
     await wait(340);
@@ -415,7 +464,6 @@ async function handleClearResult(res) {
 
   const popSet = new Set(res.clearedCells.map(p => `${p.r},${p.c}`));
   renderBoard(popSet);
-  sfx.playClatter(res.dominantItem, false);
   if (navigator.vibrate) navigator.vibrate(14);
 
   dbCurrent += res.dbGained;
@@ -502,10 +550,12 @@ async function finishTurn() {
 }
 
 function handleWin() {
-  // 1 star for completing with all moves, 2nd & 3rd stars based on how loud you were!
-  const star2Db = Math.round(currentLevel.dbGoal * 1.35);
-  const star3Db = Math.round(currentLevel.dbGoal * 1.75);
+  // 1 star for meeting the goal; higher thresholds for 2★ and 3★!
+  const star2Db = Math.round(currentLevel.dbGoal * 2.1);
+  const star3Db = Math.round(currentLevel.dbGoal * 3.0);
   const stars = dbCurrent >= star3Db ? 3 : dbCurrent >= star2Db ? 2 : 1;
+
+  recordPlayStat(true, stars);
 
   progress.stars[currentLevel.id] = Math.max(progress.stars[currentLevel.id] || 0, stars);
   if (currentLevel.id >= progress.unlocked && currentLevel.id < LEVELS.length) {
@@ -521,11 +571,13 @@ function handleWin() {
   modalEmoji.textContent = '🧡';
   modalTitle.textContent = 'Amanda Woke Up!';
   modalStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+  modalMsg.style.whiteSpace = '';
   modalMsg.textContent = `Riker hit ${dbCurrent} dB (${loudLabel})!`;
 
   const hasNext = currentLevel.id < LEVELS.length;
   modalBtnPrimary.textContent = hasNext ? `Next: Night ${currentLevel.id + 1}` : 'Play Again';
   modalBtnPrimary.onclick = () => startLevel(hasNext ? currentLevel.id + 1 : 1);
+  modalBtnSecondary.textContent = 'Level Map';
   modalBtnSecondary.onclick = () => {
     modalOverlay.classList.add('hidden');
     showHome();
@@ -536,9 +588,11 @@ function handleWin() {
 }
 
 function handleLoss() {
+  recordPlayStat(false, 0);
   modalEmoji.textContent = '😴';
   modalTitle.textContent = 'Still Fast Asleep!';
   modalStars.textContent = '☆☆☆';
+  modalMsg.style.whiteSpace = '';
   const remaining = currentLevel.goalBlocker
     ? countBlockers(board, currentLevel.goalBlocker.kind)
     : 0;
@@ -548,6 +602,7 @@ function handleLoss() {
 
   modalBtnPrimary.textContent = 'Try Night Again';
   modalBtnPrimary.onclick = () => startLevel(currentLevel.id);
+  modalBtnSecondary.textContent = 'Level Map';
   modalBtnSecondary.onclick = () => {
     modalOverlay.classList.add('hidden');
     showHome();
@@ -578,21 +633,13 @@ function wait(ms) {
   return new Promise(res => setTimeout(res, ms));
 }
 
-// Navigation & Sound wiring
+// Navigation wiring
 btnBack.addEventListener('click', showHome);
-btnSoundHome.addEventListener('click', () => {
-  sfx.toggleMute();
-  updateSoundButtons();
-});
-btnSoundGame.addEventListener('click', () => {
-  sfx.toggleMute();
-  updateSoundButtons();
-});
+btnStatsHome.addEventListener('click', showStatsModal);
 
 // Service Worker for PWA installability
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
-updateSoundButtons();
 renderHome();
