@@ -223,7 +223,7 @@ async function startLevel(levelId) {
 function updateHUD() {
   if (dbRevealed) {
     hudDbText.textContent = `🔊 ${dbCurrent} / ${currentLevel.dbGoal} dB`;
-    const maxForBar = Math.round(currentLevel.dbGoal * 3.0);
+    const maxForBar = Math.round(currentLevel.dbGoal * 5.2);
     const pct = Math.min(100, Math.round((dbCurrent / maxForBar) * 100));
     hudBar.style.width = `${pct}%`;
   } else {
@@ -564,9 +564,9 @@ async function finishTurn() {
 }
 
 function handleWin() {
-  // 1 star for meeting the goal; higher thresholds for 2★ and 3★!
-  const star2Db = Math.round(currentLevel.dbGoal * 2.1);
-  const star3Db = Math.round(currentLevel.dbGoal * 3.0);
+  // 1 star for meeting the goal; steep ramp for 2★ and 3★!
+  const star2Db = Math.round(currentLevel.dbGoal * 3.5);
+  const star3Db = Math.round(currentLevel.dbGoal * 5.2);
   const stars = dbCurrent >= star3Db ? 3 : dbCurrent >= star2Db ? 2 : 1;
 
   recordPlayStat(true, stars);
