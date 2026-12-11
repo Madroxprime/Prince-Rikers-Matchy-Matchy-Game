@@ -227,7 +227,7 @@ function renderHome() {
     const btn = document.createElement('button');
     btn.className = `level-card${lvl.id === progress.unlocked ? ' current' : ''}`;
     btn.innerHTML = `
-      <span class="level-num">Night ${lvl.id}${lvl.poppy ? ' 🐾' : ''}</span>
+      <span class="level-num">Night ${lvl.id}${lvl.mode === 'poppy' ? ' 🐾' : ''}</span>
       <span class="level-name">${lvl.name}</span>
       <span class="level-stars">${'★'.repeat(stars) + '☆'.repeat(3 - stars)}</span>
     `;
