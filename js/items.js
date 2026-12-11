@@ -127,6 +127,62 @@ export const ITEMS = {
       <path d="M17 22 Q24 27 31 21 M15 31 Q24 35 33 30" stroke="#065f46" stroke-width="1.8" fill="none" stroke-linecap="round"/>
       <path d="M16 18 L14 29" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
     </svg>`
+  },
+  jingleball: {
+    id: 'jingleball',
+    name: 'Jingle Ball',
+    db: 5,
+    words: ['JINGLE!', 'DING!', 'ROLL!'],
+    color: '#f43f5e',
+    svg: `<svg viewBox="0 0 48 48">
+      <defs>
+        <radialGradient id="gBall" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#fda4af"/>
+          <stop offset="60%" stop-color="#f43f5e"/>
+          <stop offset="100%" stop-color="#be123c"/>
+        </radialGradient>
+      </defs>
+      <circle cx="24" cy="24" r="16" fill="url(#gBall)" stroke="#ffe4e6" stroke-width="2"/>
+      <path d="M10 24 Q24 18 38 24" stroke="#ffe4e6" stroke-width="2" fill="none"/>
+      <circle cx="24" cy="24" r="4" fill="#fbbf24" stroke="#78350f" stroke-width="1.2"/>
+      <circle cx="17" cy="15" r="2.2" fill="#ffffff" opacity="0.6"/>
+    </svg>`
+  },
+  catnipmouse: {
+    id: 'catnipmouse',
+    name: 'Catnip Mouse',
+    db: 4,
+    words: ['POUNCE!', 'SQUEAK!', 'BAP!'],
+    color: '#a78bfa',
+    svg: `<svg viewBox="0 0 48 48">
+      <path d="M34 30 Q43 32 41 21" stroke="#f472b6" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="22" cy="26" rx="13" ry="9" fill="#a78bfa" stroke="#ede9fe" stroke-width="2"/>
+      <circle cx="14" cy="18" r="4.5" fill="#c4b5fd" stroke="#ede9fe" stroke-width="1.5"/>
+      <circle cx="14" cy="18" r="2" fill="#f472b6"/>
+      <circle cx="13" cy="25" r="1.6" fill="#1e293b"/>
+      <circle cx="9" cy="27" r="2" fill="#fb7185"/>
+    </svg>`
+  },
+  keys: {
+    id: 'keys',
+    name: 'House Keys',
+    db: 6,
+    words: ['JANGLE!', 'CLINK!', 'CHIME!'],
+    color: '#fbbf24',
+    svg: `<svg viewBox="0 0 48 48">
+      <circle cx="20" cy="14" r="7" fill="none" stroke="#94a3b8" stroke-width="3"/>
+      <g transform="rotate(22 20 18)">
+        <circle cx="20" cy="22" r="4.5" fill="#fbbf24" stroke="#fef3c7" stroke-width="1.5"/>
+        <rect x="18.5" y="26" width="3.5" height="14" rx="1" fill="#fbbf24"/>
+        <rect x="22" y="33" width="4" height="2.5" fill="#fbbf24"/>
+        <rect x="22" y="37" width="3" height="2.5" fill="#fbbf24"/>
+      </g>
+      <g transform="rotate(-18 24 18)">
+        <circle cx="27" cy="22" r="4" fill="#cbd5e1" stroke="#f8fafc" stroke-width="1.5"/>
+        <rect x="25.5" y="25.5" width="3" height="13" rx="1" fill="#cbd5e1"/>
+        <rect x="28.5" y="34" width="3.5" height="2.5" fill="#cbd5e1"/>
+      </g>
+    </svg>`
   }
 };
 

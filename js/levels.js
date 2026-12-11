@@ -196,5 +196,111 @@ export const LEVELS = [
       { r: 5, c: 3, kind: 'cardboard', hp: 2 },
       { r: 5, c: 5, kind: 'tape', hp: 1 }
     ]
+  },
+  {
+    id: 13,
+    name: "Poppy's Prowl",
+    room: 'nightstand',
+    poppy: true,
+    moves: 10,
+    dbGoal: 65,
+    items: ['glasses', 'earbuds', 'catnipmouse', 'jingleball', 'socks'],
+    tip: 'Poppy joins the midnight hunt! Match her catnip mice & jingle balls.',
+    blockers: [
+      { r: 3, c: 2, kind: 'putty', hp: 1 },
+      { r: 3, c: 4, kind: 'putty', hp: 1 }
+    ]
+  },
+  {
+    id: 14,
+    name: 'Shy Huntress',
+    room: 'dresser',
+    poppy: true,
+    moves: 11,
+    dbGoal: 80,
+    goalBlocker: { kind: 'tape', label: 'Tape', icon: '🩹' },
+    items: ['glasses', 'keys', 'catnipmouse', 'jingleball', 'plasticbag'],
+    tip: 'Goal: Clear all taped items! House keys are super loud (6 dB)!',
+    blockers: [
+      { r: 2, c: 2, kind: 'tape', hp: 1 },
+      { r: 2, c: 4, kind: 'tape', hp: 1 },
+      { r: 5, c: 2, kind: 'tape', hp: 1 },
+      { r: 5, c: 4, kind: 'tape', hp: 1 }
+    ]
+  },
+  {
+    id: 15,
+    name: 'Jingle Ball Chaos',
+    room: 'desk',
+    poppy: true,
+    moves: 11,
+    dbGoal: 95,
+    goalBlocker: { kind: 'putty', label: 'Putty', icon: '🟢' },
+    items: ['keys', 'catnipmouse', 'jingleball', 'coffeepens', 'remote'],
+    tip: 'Goal: Clear all puttied items! Poppy bats jingle balls everywhere.',
+    blockers: [
+      { r: 3, c: 1, kind: 'putty', hp: 1 },
+      { r: 3, c: 3, kind: 'putty', hp: 1 },
+      { r: 3, c: 5, kind: 'putty', hp: 1 },
+      { r: 4, c: 2, kind: 'putty', hp: 1 },
+      { r: 4, c: 4, kind: 'putty', hp: 1 }
+    ]
+  },
+  {
+    id: 16,
+    name: 'Hamper Ambush',
+    room: 'dresser',
+    poppy: true,
+    moves: 12,
+    dbGoal: 105,
+    goalBlocker: { kind: 'cardboard', label: 'Boxes', icon: '📦' },
+    items: ['glasses', 'keys', 'catnipmouse', 'jingleball', 'socks', 'plasticbag'],
+    tip: 'Goal: Shred all cardboard boxes! Watch Poppy peek from the hamper.',
+    blockers: [
+      { r: 2, c: 3, kind: 'cardboard', hp: 2 },
+      { r: 3, c: 2, kind: 'cardboard', hp: 2 },
+      { r: 3, c: 4, kind: 'cardboard', hp: 2 },
+      { r: 5, c: 1, kind: 'tape', hp: 1 },
+      { r: 5, c: 5, kind: 'tape', hp: 1 }
+    ]
+  },
+  {
+    id: 17,
+    name: 'Double Trouble',
+    room: 'nightstand',
+    poppy: true,
+    moves: 12,
+    dbGoal: 120,
+    goalBlocker: { kind: 'padded', label: 'Pads', icon: '🛡️' },
+    items: ['keys', 'catnipmouse', 'jingleball', 'coffeepens', 'earbuds', 'glasses'],
+    tip: 'Goal: Clear all padded items! Riker & Poppy team up for big clatter.',
+    blockers: [
+      { r: 3, c: 1, kind: 'padded', hp: 2 },
+      { r: 3, c: 3, kind: 'padded', hp: 2 },
+      { r: 3, c: 5, kind: 'padded', hp: 2 },
+      { r: 4, c: 2, kind: 'tape', hp: 1 },
+      { r: 4, c: 4, kind: 'tape', hp: 1 }
+    ]
+  },
+  {
+    id: 18,
+    name: 'Two-Cat Symphony',
+    room: 'nightstand',
+    poppy: true,
+    moves: 12,
+    dbGoal: 135,
+    goalBlocker: { kind: 'tape', label: 'Tape', icon: '🩹' },
+    items: ['keys', 'catnipmouse', 'jingleball', 'coffeepens', 'plasticbag', 'remote'],
+    tip: 'Final Poppy Night: Clear all taped items & unleash maximum chaos!',
+    blockers: [
+      { r: 2, c: 2, kind: 'cardboard', hp: 2 },
+      { r: 2, c: 4, kind: 'cardboard', hp: 2 },
+      { r: 3, c: 1, kind: 'tape', hp: 1 },
+      { r: 3, c: 3, kind: 'padded', hp: 2 },
+      { r: 3, c: 5, kind: 'tape', hp: 1 },
+      { r: 4, c: 2, kind: 'putty', hp: 1 },
+      { r: 4, c: 4, kind: 'putty', hp: 1 },
+      { r: 5, c: 3, kind: 'tape', hp: 1 }
+    ]
   }
 ];

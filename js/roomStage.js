@@ -7,11 +7,14 @@ const SPOTS = {
   plasticbag: { x: 78, y: 102 }, // Floor in front of dresser
   glasses: { x: 108, y: 78 },    // Nightstand
   remote: { x: 126, y: 78 },     // Nightstand
+  keys: { x: 116, y: 78 },       // Nightstand
   earbuds: { x: 318, y: 82 },    // Laundry hamper on far side of bed
+  catnipmouse: { x: 306, y: 98 },// By the hamper
+  jingleball: { x: 280, y: 106 },// Floor near bed/hamper
   bed: { x: 202, y: 74 }         // Amanda in bed
 };
 
-export function renderHomeHero(container) {
+export function renderHomeHero(container, accessory = 'none') {
   container.innerHTML = `
     <svg viewBox="0 0 360 120" width="100%" height="100%">
       <defs>
@@ -39,7 +42,7 @@ export function renderHomeHero(container) {
       <!-- Amanda sleeping -->
       ${amandaSVG(150, 72, false, false)}
       <!-- Riker prowling -->
-      ${rikerSVG(262, 86, false, false, -1, 1, false)}
+      ${rikerSVG(262, 86, false, false, -1, 1, false, accessory)}
       <text x="152" y="34" fill="#93c5fd" font-size="13" font-weight="900">z z Z</text>
     </svg>
   `;
@@ -111,7 +114,73 @@ function amandaSVG(x, y, awake, inArms = false) {
   `;
 }
 
-function rikerSVG(x, y, jumping = false, inArms = false, facing = 1, tailSwish = 0, crouching = false) {
+function rikerAccessorySVG(accessory) {
+  switch (accessory) {
+    case 'bowtie':
+      return `
+        <polygon points="10,2 6,-1 6,5" fill="#e11d48"/>
+        <polygon points="10,2 14,-1 14,5" fill="#e11d48"/>
+        <circle cx="10" cy="2" r="1.6" fill="#fb7185"/>
+      `;
+    case 'crown':
+      return `
+        <polygon points="5,-19 7,-27 10,-22 13,-28 16,-22 18,-27 19,-19" fill="#fbbf24" stroke="#b45309" stroke-width="0.8"/>
+        <circle cx="12" cy="-21" r="1" fill="#ef4444"/>
+      `;
+    case 'shades':
+      return `
+        <rect x="4" y="-12.5" width="6.5" height="4.2" rx="1" fill="#0f172a" stroke="#38bdf8" stroke-width="0.9"/>
+        <rect x="12.5" y="-12.5" width="6.5" height="4.2" rx="1" fill="#0f172a" stroke="#38bdf8" stroke-width="0.9"/>
+        <line x1="10.5" y1="-10.5" x2="12.5" y2="-10.5" stroke="#38bdf8" stroke-width="1"/>
+      `;
+    case 'wizard':
+      return `
+        <ellipse cx="11" cy="-18" rx="11" ry="2.5" fill="#312e81"/>
+        <polygon points="4,-18 11,-34 18,-18" fill="#4338ca"/>
+        <circle cx="11" cy="-24" r="1.4" fill="#fde047"/>
+      `;
+    case 'scarf':
+      return `
+        <path d="M2 0 Q11 5 20 0" stroke="#ef4444" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <rect x="13" y="1" width="4" height="9" rx="1.5" fill="#dc2626"/>
+      `;
+    default:
+      return '';
+  }
+}
+
+function poppySVG(x, y, shyDuck = false) {
+  const yPos = shyDuck ? y + 8 : y;
+  return `
+    <g transform="translate(${x}, ${yPos})">
+      <!-- Slender grey & white huntress Poppy -->
+      <path d="M10 4 Q20 -6 16 -16" stroke="#94a3b8" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <!-- Slender body -->
+      <ellipse cx="0" cy="4" rx="12" ry="8.5" fill="#94a3b8"/>
+      <!-- White chest -->
+      <ellipse cx="-6" cy="5" rx="4.5" ry="6" fill="#f8fafc"/>
+      <!-- Paws -->
+      <ellipse cx="-5" cy="12" rx="3" ry="2" fill="#f8fafc"/>
+      <ellipse cx="5" cy="12" rx="3" ry="2" fill="#f8fafc"/>
+      <!-- Head -->
+      <circle cx="-8" cy="-8" r="8.5" fill="#94a3b8"/>
+      <!-- Ears -->
+      <polygon points="-15,-13 -14,-22 -9,-15" fill="#94a3b8"/>
+      <polygon points="-7,-15 -2,-22 -1,-13" fill="#94a3b8"/>
+      <polygon points="-13.5,-14 -13,-19.5 -10,-15" fill="#fbcfe8"/>
+      <!-- White muzzle -->
+      <ellipse cx="-10" cy="-5" rx="4.5" ry="3.2" fill="#f8fafc"/>
+      <!-- Alert huntress eyes -->
+      <circle cx="-11.5" cy="-9" r="1.5" fill="#10b981"/>
+      <circle cx="-5.5" cy="-9" r="1.5" fill="#10b981"/>
+      <circle cx="-11.5" cy="-9" r="0.7" fill="#0f172a"/>
+      <circle cx="-5.5" cy="-9" r="0.7" fill="#0f172a"/>
+      <polygon points="-9,-6.5 -7,-6.5 -8,-5" fill="#fb7185"/>
+    </g>
+  `;
+}
+
+function rikerSVG(x, y, jumping = false, inArms = false, facing = 1, tailSwish = 0, crouching = false, accessory = 'none') {
   const scaleX = inArms ? 0.92 : crouching ? 1.08 : 1;
   const scaleY = inArms ? 0.92 : crouching ? 0.72 : 1;
   const rot = jumping ? -14 : 0;
@@ -158,6 +227,8 @@ function rikerSVG(x, y, jumping = false, inArms = false, facing = 1, tailSwish =
       <!-- Cute pink nose & whiskers -->
       <polygon points="12,-7 14.5,-7 13.2,-5.2" fill="#fb7185"/>
       <path d="M5 -6 L1 -7 M5 -4 L1 -4 M19 -6 L23 -7 M19 -4 L23 -4" stroke="#7c2d12" stroke-width="0.7" opacity="0.55" stroke-linecap="round"/>
+      <!-- Equipped Unlockable -->
+      ${rikerAccessorySVG(accessory)}
     </g>
   `;
 }
@@ -175,13 +246,15 @@ export class RoomStage {
     this.inArms = false;
     this.jumping = false;
     this.crouching = false;
+    this.hasPoppy = false;
+    this.accessory = 'none';
     this.shakeItem = null;
     this.speech = '';
     this.replayBanner = false;
     this.render();
   }
 
-  reset() {
+  reset(hasPoppy = false, accessory = 'none') {
     this.stopPacing();
     this.rikerX = 244;
     this.rikerY = 82;
@@ -192,6 +265,8 @@ export class RoomStage {
     this.inArms = false;
     this.jumping = false;
     this.crouching = false;
+    this.hasPoppy = hasPoppy;
+    this.accessory = accessory;
     this.shakeItem = null;
     this.speech = '';
     this.replayBanner = false;
@@ -476,8 +551,11 @@ export class RoomStage {
           <rect x="314" y="69" width="9" height="7" rx="2.5" fill="#f8fafc" stroke="#14b8a6" stroke-width="1.2"/>
         </g>
 
+        <!-- Poppy peeking shyly on Poppy levels -->
+        ${this.hasPoppy ? poppySVG(286, 98, this.awake) : ''}
+
         <!-- Riker! -->
-        ${rikerSVG(this.rikerX, this.rikerY, this.jumping, this.inArms, this.facing, this.tailSwish, this.crouching)}
+        ${rikerSVG(this.rikerX, this.rikerY, this.jumping, this.inArms, this.facing, this.tailSwish, this.crouching, this.accessory)}
 
         <!-- Little hearts rising from Riker when in Amanda's arms -->
         ${this.inArms ? `

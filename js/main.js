@@ -1,5 +1,6 @@
 import { ITEMS } from './items.js';
 import { LEVELS } from './levels.js';
+import { UNLOCKABLES } from './unlockables.js';
 import { RoomStage, renderHomeHero } from './roomStage.js';
 import {
   ROWS,
@@ -43,6 +44,7 @@ const homeHero = document.getElementById('home-hero');
 const levelGrid = document.getElementById('level-grid');
 const totalStarsEl = document.getElementById('total-stars');
 const btnPlayNext = document.getElementById('btn-play-next');
+const btnClosetHome = document.getElementById('btn-closet-home');
 const btnStatsHome = document.getElementById('btn-stats-home');
 const btnBack = document.getElementById('btn-back');
 
@@ -68,9 +70,16 @@ const modalBtnSecondary = document.getElementById('modal-btn-secondary');
 function loadProgress() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return { unlocked: 1, stars: {}, accessory: 'none', ...parsed };
+    }
   } catch {}
-  return { unlocked: 1, stars: {} };
+  return { unlocked: 1, stars: {}, accessory: 'none' };
+}
+
+function getTotalStars() {
+  return Object.values(progress.stars).reduce((sum, s) => sum + s, 0);
 }
 
 function saveProgress() {
@@ -102,7 +111,49 @@ function recordPlayStat(won, stars) {
   localStorage.setItem(STATS_KEY, JSON.stringify(stats));
 }
 
+function showClosetModal() {
+  const totalStars = getTotalStars();
+  modalEmoji.textContent = '👑';
+  modalTitle.textContent = "Riker's Closet";
+  modalStars.textContent = `★ ${totalStars} Stars Earned`;
+
+  const grid = document.createElement('div');
+  grid.className = 'closet-grid';
+  for (const item of UNLOCKABLES) {
+    const unlocked = totalStars >= item.stars;
+    const equipped = (progress.accessory || 'none') === item.id;
+    const btn = document.createElement('button');
+    btn.className = `closet-item${equipped ? ' equipped' : ''}${unlocked ? '' : ' locked'}`;
+    btn.disabled = !unlocked;
+    btn.innerHTML = `
+      <div style="font-size:20px">${item.icon}</div>
+      <div>${item.name}</div>
+      <span>${unlocked ? (equipped ? 'Equipped' : 'Tap to wear') : `🔒 ${item.stars} ★`}</span>
+    `;
+    if (unlocked) {
+      btn.onclick = () => {
+        progress.accessory = item.id;
+        saveProgress();
+        renderHomeHero(homeHero, progress.accessory);
+        showClosetModal();
+      };
+    }
+    grid.appendChild(btn);
+  }
+
+  modalMsg.innerHTML = '';
+  modalMsg.appendChild(grid);
+  modalBtnPrimary.textContent = 'Done';
+  modalBtnPrimary.onclick = () => {
+    modalMsg.innerHTML = '';
+    modalOverlay.classList.add('hidden');
+  };
+  modalBtnSecondary.style.display = 'none';
+  modalOverlay.classList.remove('hidden');
+}
+
 function showStatsModal() {
+  modalBtnSecondary.style.display = '';
   const stats = loadStats();
   modalEmoji.textContent = '📊';
   modalTitle.textContent = 'Play Stats';
@@ -148,7 +199,7 @@ function showHome() {
 }
 
 function renderHome() {
-  renderHomeHero(homeHero);
+  renderHomeHero(homeHero, progress.accessory || 'none');
   let totalStars = 0;
   levelGrid.innerHTML = '';
 
@@ -199,7 +250,7 @@ async function startLevel(levelId) {
   screenGame.classList.add('active');
   modalOverlay.classList.add('hidden');
 
-  roomStage.reset();
+  roomStage.reset(Boolean(currentLevel.poppy), progress.accessory || 'none');
   hudTitle.textContent = `Night ${currentLevel.id}: ${currentLevel.name}`;
   tipBar.textContent = currentLevel.tip;
 
@@ -571,11 +622,14 @@ function handleWin() {
 
   recordPlayStat(true, stars);
 
+  const prevTotalStars = getTotalStars();
   progress.stars[currentLevel.id] = Math.max(progress.stars[currentLevel.id] || 0, stars);
   if (currentLevel.id >= progress.unlocked && currentLevel.id < LEVELS.length) {
     progress.unlocked = currentLevel.id + 1;
   }
   saveProgress();
+  const newTotalStars = getTotalStars();
+  const newlyUnlocked = UNLOCKABLES.filter(u => u.stars > prevTotalStars && u.stars <= newTotalStars);
 
   const loudLabel =
     stars === 3 ? 'MAXIMUM CLATTER!' :
@@ -585,8 +639,11 @@ function handleWin() {
   modalEmoji.textContent = '🧡';
   modalTitle.textContent = 'Amanda Woke Up!';
   modalStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
-  modalMsg.style.whiteSpace = '';
-  modalMsg.textContent = `Riker hit ${dbCurrent} dB (${loudLabel})!`;
+  modalMsg.style.whiteSpace = 'pre-line';
+  modalMsg.textContent = `Riker hit ${dbCurrent} dB (${loudLabel})!` +
+    (newlyUnlocked.length ? `\n\n🎉 New Riker Unlock: ${newlyUnlocked.map(u => `${u.icon} ${u.name}`).join(', ')}!` : '');
+
+  modalBtnSecondary.style.display = '';
 
   const hasNext = currentLevel.id < LEVELS.length;
   modalBtnPrimary.textContent = hasNext ? `Next: Night ${currentLevel.id + 1}` : 'Play Again';
@@ -603,6 +660,7 @@ function handleWin() {
 
 function handleLoss() {
   recordPlayStat(false, 0);
+  modalBtnSecondary.style.display = '';
   modalEmoji.textContent = '😴';
   modalTitle.textContent = 'Still Fast Asleep!';
   modalStars.textContent = '☆☆☆';
@@ -649,6 +707,7 @@ function wait(ms) {
 
 // Navigation wiring
 btnBack.addEventListener('click', showHome);
+btnClosetHome.addEventListener('click', showClosetModal);
 btnStatsHome.addEventListener('click', showStatsModal);
 
 // Service Worker for PWA installability

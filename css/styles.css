@@ -874,3 +874,40 @@ html, body {
   flex-direction: column;
   gap: 8px;
 }
+
+.closet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.closet-item {
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 8px 6px;
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.closet-item.equipped {
+  border-color: var(--riker-teal);
+  box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.35);
+}
+
+.closet-item.locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.closet-item span {
+  font-size: 10px;
+  color: var(--text-muted);
+}
