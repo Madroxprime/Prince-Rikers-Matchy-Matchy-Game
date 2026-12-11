@@ -205,21 +205,18 @@ function renderHome() {
   levelGrid.innerHTML = '';
 
   for (const lvl of LEVELS) {
-    const unlocked = lvl.id <= progress.unlocked;
+    const unlocked = true; // All nights open for easy play & testing
     const stars = progress.stars[lvl.id] || 0;
     totalStars += stars;
 
     const btn = document.createElement('button');
-    btn.className = `level-card${unlocked ? '' : ' locked'}${lvl.id === progress.unlocked ? ' current' : ''}`;
-    btn.disabled = !unlocked;
+    btn.className = `level-card${lvl.id === progress.unlocked ? ' current' : ''}`;
     btn.innerHTML = `
-      <span class="level-num">Night ${lvl.id}</span>
+      <span class="level-num">Night ${lvl.id}${lvl.poppy ? ' 🐾' : ''}</span>
       <span class="level-name">${lvl.name}</span>
-      <span class="level-stars">${unlocked ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '🔒'}</span>
+      <span class="level-stars">${'★'.repeat(stars) + '☆'.repeat(3 - stars)}</span>
     `;
-    if (unlocked) {
-      btn.addEventListener('click', () => startLevel(lvl.id));
-    }
+    btn.addEventListener('click', () => startLevel(lvl.id));
     levelGrid.appendChild(btn);
   }
 
