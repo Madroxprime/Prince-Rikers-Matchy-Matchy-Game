@@ -183,6 +183,54 @@ export const ITEMS = {
         <rect x="28.5" y="34" width="3.5" height="2.5" fill="#cbd5e1"/>
       </g>
     </svg>`
+  },
+  rabbitsfoot: {
+    id: 'rabbitsfoot',
+    name: "Rabbit's Foot",
+    db: 5,
+    words: ['THUMP!', 'FLUFF!', 'BAP!'],
+    color: '#fde68a',
+    svg: `<svg viewBox="0 0 48 48">
+      <circle cx="24" cy="11" r="4.5" fill="none" stroke="#94a3b8" stroke-width="2.5"/>
+      <path d="M18 16 C14 22 14 34 19 39 C22 42 28 42 30 38 C34 32 32 20 27 16 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+      <circle cx="20" cy="36" r="2.2" fill="#fde68a"/>
+      <circle cx="24" cy="38" r="2.2" fill="#fde68a"/>
+      <circle cx="28" cy="36" r="2.2" fill="#fde68a"/>
+      <rect x="20.5" y="14" width="7" height="4" rx="1.5" fill="#d97706"/>
+    </svg>`
+  },
+  spring: {
+    id: 'spring',
+    name: 'Plastic Spring',
+    db: 5,
+    words: ['BOING!', 'SPROING!', 'ZIP!'],
+    color: '#38bdf8',
+    svg: `<svg viewBox="0 0 48 48">
+      <ellipse cx="24" cy="12" rx="11" ry="4" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
+      <ellipse cx="24" cy="18" rx="11" ry="4" fill="none" stroke="#f472b6" stroke-width="3.5"/>
+      <ellipse cx="24" cy="24" rx="11" ry="4" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
+      <ellipse cx="24" cy="30" rx="11" ry="4" fill="none" stroke="#f472b6" stroke-width="3.5"/>
+      <ellipse cx="24" cy="36" rx="11" ry="4" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
+    </svg>`
+  },
+  tennisball: {
+    id: 'tennisball',
+    name: 'Tennis Ball',
+    db: 6,
+    words: ['BOUNCE!', 'THUD!', 'ROLL!'],
+    color: '#a3e635',
+    svg: `<svg viewBox="0 0 48 48">
+      <defs>
+        <radialGradient id="gTennis" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#d9f99d"/>
+          <stop offset="65%" stop-color="#84cc16"/>
+          <stop offset="100%" stop-color="#4d7c0f"/>
+        </radialGradient>
+      </defs>
+      <circle cx="24" cy="24" r="16" fill="url(#gTennis)" stroke="#ecfccb" stroke-width="2"/>
+      <path d="M12 13 Q22 24 12 35" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M36 13 Q26 24 36 35" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    </svg>`
   }
 };
 

@@ -26,6 +26,7 @@ const STATS_KEY = 'prince_riker_stats_v1';
 // State
 let progress = loadProgress();
 let currentLevel = LEVELS[0];
+let currentLevelItems = [];
 let board = [];
 let movesLeft = 0;
 let dbCurrent = 0;
@@ -75,10 +76,17 @@ function loadProgress() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      return { unlocked: 1, stars: {}, accessory: 'none', ...parsed };
+      return { unlocked: 1, stars: {}, accessory: 'none', foundToys: [], ...parsed };
     }
   } catch {}
-  return { unlocked: 1, stars: {}, accessory: 'none' };
+  return { unlocked: 1, stars: {}, accessory: 'none', foundToys: [] };
+}
+
+function buildLevelItems(baseItems) {
+  const found = progress.foundToys || [];
+  if (found.length === 0) return baseItems;
+  // Prioritize newly found toys alongside classic items (up to 6 types so matches stay snappy)
+  return Array.from(new Set([...found, ...baseItems])).slice(0, 6);
 }
 
 function getTotalStars() {
@@ -255,10 +263,22 @@ async function startLevel(levelId) {
     hudMoves.textContent = '🤫';
     hudBlockerGoal.style.display = 'none';
 
+    const alreadyFound = currentLevel.hiddenToy
+      ? (progress.foundToys || []).includes(currentLevel.hiddenToy)
+      : true;
+
     poppyInstance = new PoppyGame(
       poppyContainer,
       currentLevel,
-      (stars, startles) => finishPoppyWin(stars, startles),
+      alreadyFound,
+      (toyId) => {
+        if (!progress.foundToys) progress.foundToys = [];
+        if (!progress.foundToys.includes(toyId)) {
+          progress.foundToys.push(toyId);
+          saveProgress();
+        }
+      },
+      (stars, startles, foundNewToy) => finishPoppyWin(stars, startles, foundNewToy),
       (found, needed) => finishPoppyLoss(found, needed)
     );
     return;
@@ -268,7 +288,8 @@ async function startLevel(levelId) {
   roomStageEl.style.display = '';
   poppyContainer.classList.add('hidden');
 
-  board = createBoard(currentLevel);
+  currentLevelItems = buildLevelItems(currentLevel.items);
+  board = createBoard({ ...currentLevel, items: currentLevelItems });
   movesLeft = currentLevel.moves;
   dbCurrent = 0;
   dbRevealed = false;
@@ -303,7 +324,7 @@ async function startLevel(levelId) {
   scheduleHint();
 }
 
-function finishPoppyWin(stars, startles) {
+function finishPoppyWin(stars, startles, foundNewToy = false) {
   const prevTotalStars = getTotalStars();
   progress.stars[currentLevel.id] = Math.max(progress.stars[currentLevel.id] || 0, stars);
   if (currentLevel.id >= progress.unlocked && currentLevel.id < LEVELS.length) {
@@ -312,6 +333,7 @@ function finishPoppyWin(stars, startles) {
   saveProgress();
   const newTotalStars = getTotalStars();
   const newlyUnlocked = UNLOCKABLES.filter(u => u.stars > prevTotalStars && u.stars <= newTotalStars);
+  const toyName = foundNewToy && currentLevel.hiddenToy ? ITEMS[currentLevel.hiddenToy]?.name : null;
 
   modalEmoji.textContent = '🐾';
   modalTitle.textContent = 'Poppy Coaxed Out!';
@@ -319,6 +341,7 @@ function finishPoppyWin(stars, startles) {
   modalMsg.style.whiteSpace = 'pre-line';
   modalMsg.textContent =
     (startles === 0 ? 'Pure stealth! Poppy wasn’t startled once!' : `Found Poppy with ${startles} startle${startles === 1 ? '' : 's'}!`) +
+    (toyName ? `\n\n🎁 Added ${toyName} to Riker's Match-3 tile pool!` : '') +
     (newlyUnlocked.length ? `\n\n🎉 New Riker Unlock: ${newlyUnlocked.map(u => `${u.icon} ${u.name}`).join(', ')}!` : '');
 
   modalBtnSecondary.style.display = '';
@@ -553,7 +576,7 @@ async function attemptSwap(a, b) {
   if (isBoosterCombo) {
     movesLeft--;
     updateHUD();
-    const res = activateBoosterSwap(board, a, b, currentLevel.items);
+    const res = activateBoosterSwap(board, a, b, currentLevelItems);
     await handleClearResult(res);
     await runCascades();
     await finishTurn();
@@ -578,7 +601,7 @@ async function attemptSwap(a, b) {
 async function runCascades(pivot = null, initialMatches = null) {
   let matches = initialMatches || findMatches(board);
   while (matches.length > 0) {
-    const res = resolveStep(board, matches, pivot, currentLevel.items);
+    const res = resolveStep(board, matches, pivot, currentLevelItems);
     pivot = null;
     await handleClearResult(res);
     matches = findMatches(board);
@@ -664,7 +687,7 @@ async function finishTurn() {
     if (boosterPos) {
       tipBar.textContent = 'Setting off leftover specials!';
       while (boosterPos) {
-        const res = activateSingleBooster(board, boosterPos, currentLevel.items);
+        const res = activateSingleBooster(board, boosterPos, currentLevelItems);
         await handleClearResult(res);
         await runCascades();
         boosterPos = findFirstBooster(board);
@@ -685,7 +708,7 @@ async function finishTurn() {
   }
 
   if (!findHintMove(board)) {
-    shuffleBoard(board, currentLevel.items);
+    shuffleBoard(board, currentLevelItems);
     tipBar.textContent = 'Riker pawed the room around for more stuff to clatter!';
     renderBoard();
   }

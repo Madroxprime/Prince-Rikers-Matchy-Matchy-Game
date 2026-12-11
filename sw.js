@@ -1,4 +1,4 @@
-const CACHE_NAME = 'prince-riker-v27';
+const CACHE_NAME = 'prince-riker-v28';
 const ASSETS = [
   './',
   './index.html',

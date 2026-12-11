@@ -202,12 +202,13 @@ export const LEVELS = [
     name: "Poppy's Hide & Seek",
     mode: 'poppy',
     poppy: true,
+    hiddenToy: 'rabbitsfoot',
     poppyRounds: 3,
     maxStartles: 4,
     propCount: 4,
     speedLimit: 1.5,
     gyroJerkLimit: 9.5,
-    tip: 'Poppy Mode! Tilt your phone slowly to peek behind furniture & tap Poppy!'
+    tip: "Poppy Mode! Tilt slowly to find Poppy & the hidden Rabbit's Foot!"
   },
   {
     id: 14,
@@ -217,7 +218,7 @@ export const LEVELS = [
     moves: 11,
     dbGoal: 80,
     goalBlocker: { kind: 'tape', label: 'Tape', icon: '🩹' },
-    items: ['glasses', 'keys', 'catnipmouse', 'jingleball', 'plasticbag'],
+    items: ['glasses', 'keys', 'jingleball', 'plasticbag', 'socks'],
     tip: 'Goal: Clear all taped items! House keys are super loud (6 dB)!',
     blockers: [
       { r: 2, c: 2, kind: 'tape', hp: 1 },
@@ -231,12 +232,13 @@ export const LEVELS = [
     name: 'Shy Huntress',
     mode: 'poppy',
     poppy: true,
+    hiddenToy: 'spring',
     poppyRounds: 4,
     maxStartles: 3,
     propCount: 5,
     speedLimit: 1.25,
     gyroJerkLimit: 7.5,
-    tip: 'Poppy Mode! Extra shy—move super gently or she darts away!'
+    tip: 'Poppy Mode! Find Poppy & the hidden Plastic Spring!'
   },
   {
     id: 16,
@@ -246,7 +248,7 @@ export const LEVELS = [
     moves: 12,
     dbGoal: 105,
     goalBlocker: { kind: 'cardboard', label: 'Boxes', icon: '📦' },
-    items: ['glasses', 'keys', 'catnipmouse', 'jingleball', 'socks', 'plasticbag'],
+    items: ['glasses', 'keys', 'jingleball', 'socks', 'plasticbag', 'remote'],
     tip: 'Goal: Shred all cardboard boxes! Watch Poppy peek from the hamper.',
     blockers: [
       { r: 2, c: 3, kind: 'cardboard', hp: 2 },
@@ -261,12 +263,13 @@ export const LEVELS = [
     name: 'Stealth Master',
     mode: 'poppy',
     poppy: true,
+    hiddenToy: 'catnipmouse',
     poppyRounds: 5,
     maxStartles: 3,
     propCount: 6,
     speedLimit: 1.05,
     gyroJerkLimit: 6.5,
-    tip: 'Poppy Mode! 6 hiding spots & super touchy—slowest tilt wins!'
+    tip: 'Poppy Mode! Find Poppy & the hidden Mouse Toy!'
   },
   {
     id: 18,
@@ -276,8 +279,8 @@ export const LEVELS = [
     moves: 12,
     dbGoal: 135,
     goalBlocker: { kind: 'tape', label: 'Tape', icon: '🩹' },
-    items: ['keys', 'catnipmouse', 'jingleball', 'coffeepens', 'plasticbag', 'remote'],
-    tip: 'Final Poppy Night: Clear all taped items & unleash maximum chaos!',
+    items: ['keys', 'jingleball', 'coffeepens', 'plasticbag', 'remote', 'earbuds'],
+    tip: 'Clear all taped items & unleash maximum two-cat chaos!',
     blockers: [
       { r: 2, c: 2, kind: 'cardboard', hp: 2 },
       { r: 2, c: 4, kind: 'cardboard', hp: 2 },
@@ -288,5 +291,18 @@ export const LEVELS = [
       { r: 4, c: 4, kind: 'putty', hp: 1 },
       { r: 5, c: 3, kind: 'tape', hp: 1 }
     ]
+  },
+  {
+    id: 19,
+    name: "Poppy's Toy Stash",
+    mode: 'poppy',
+    poppy: true,
+    hiddenToy: 'tennisball',
+    poppyRounds: 5,
+    maxStartles: 3,
+    propCount: 6,
+    speedLimit: 1.0,
+    gyroJerkLimit: 6.0,
+    tip: 'Poppy Mode! Find Poppy & the hidden Tennis Ball!'
   }
 ];

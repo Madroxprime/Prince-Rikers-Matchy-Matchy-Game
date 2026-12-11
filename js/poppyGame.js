@@ -1,3 +1,5 @@
+import { ITEMS } from './items.js';
+
 // Poppy's Gyroscope Hide & Seek mini-game!
 // Tilt your phone slowly (or drag gently) to shift foreground props and peek behind them.
 // Move too fast and shy Poppy gets startled and darts to a new spot!
@@ -12,9 +14,12 @@ const PROPS = [
 ];
 
 export class PoppyGame {
-  constructor(container, level, onWin, onLoss) {
+  constructor(container, level, alreadyFoundToy, onFindToy, onWin, onLoss) {
     this.container = container;
     this.level = level;
+    this.alreadyFoundToy = alreadyFoundToy;
+    this.toyCollected = alreadyFoundToy;
+    this.onFindToy = onFindToy;
     this.onWin = onWin;
     this.onLoss = onLoss;
 
@@ -34,6 +39,7 @@ export class PoppyGame {
 
     this.hidingSpot = null;
     this.poppyOffset = { dx: 0, dy: 0 };
+    this.toySpot = null;
 
     this.boundOrientation = this.handleOrientation.bind(this);
     this.init();
@@ -41,8 +47,19 @@ export class PoppyGame {
 
   init() {
     this.pickNewHidingSpot();
+    this.pickToySpot();
     this.render();
     this.attachEvents();
+  }
+
+  pickToySpot() {
+    if (!this.level.hiddenToy || this.toyCollected) {
+      this.toySpot = null;
+      return;
+    }
+    const count = Math.min(PROPS.length, this.level.propCount || 5);
+    const pool = PROPS.slice(0, count).filter(p => !this.hidingSpot || p.id !== this.hidingSpot.id);
+    this.toySpot = pool[Math.floor(Math.random() * pool.length)] || PROPS[0];
   }
 
   destroy() {
@@ -124,6 +141,20 @@ export class PoppyGame {
         this.handleFoundPoppy();
       });
     }
+
+    const toyBtn = this.container.querySelector('#toy-target');
+    if (toyBtn) {
+      toyBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (this.finished || this.toyCollected) return;
+        this.toyCollected = true;
+        toyBtn.remove();
+        const toyName = ITEMS[this.level.hiddenToy]?.name || 'New Toy';
+        this.showStatus(`🎁 Found ${toyName}! Added to Riker's tile pool!`, 'good');
+        if (navigator.vibrate) navigator.vibrate([15, 25, 15]);
+        if (this.onFindToy) this.onFindToy(this.level.hiddenToy);
+      });
+    }
   }
 
   handleOrientation(e) {
@@ -179,7 +210,7 @@ export class PoppyGame {
       this.finished = true;
       this.destroy();
       const stars = this.startles === 0 ? 3 : this.startles === 1 ? 2 : 1;
-      setTimeout(() => this.onWin(stars, this.startles), 650);
+      setTimeout(() => this.onWin(stars, this.startles, this.toyCollected && !this.alreadyFoundToy), 650);
       return;
     }
 
@@ -204,11 +235,18 @@ export class PoppyGame {
 
   positionPoppy() {
     const poppyEl = this.container.querySelector('#poppy-target');
-    if (!poppyEl || !this.hidingSpot) return;
-    const px = this.hidingSpot.x + this.hidingSpot.w * 0.25 + this.poppyOffset.dx * 0.35;
-    const py = this.hidingSpot.y + this.hidingSpot.h * 0.28 + this.poppyOffset.dy * 0.35;
-    poppyEl.style.left = `${px}%`;
-    poppyEl.style.top = `${py}%`;
+    if (poppyEl && this.hidingSpot) {
+      const px = this.hidingSpot.x + this.hidingSpot.w * 0.25 + this.poppyOffset.dx * 0.35;
+      const py = this.hidingSpot.y + this.hidingSpot.h * 0.28 + this.poppyOffset.dy * 0.35;
+      poppyEl.style.left = `${px}%`;
+      poppyEl.style.top = `${py}%`;
+    }
+
+    const toyEl = this.container.querySelector('#toy-target');
+    if (toyEl && this.toySpot) {
+      toyEl.style.left = `${this.toySpot.x + this.toySpot.w * 0.28}%`;
+      toyEl.style.top = `${this.toySpot.y + this.toySpot.h * 0.28}%`;
+    }
   }
 
   updateParallax() {
@@ -253,6 +291,13 @@ export class PoppyGame {
               <polygon points="30.5,27 33.5,27 32,29" fill="#fb7185"/>
             </svg>
           </button>
+
+          <!-- Hidden Collectible Toy (if not yet found) -->
+          ${this.toySpot && this.level.hiddenToy && ITEMS[this.level.hiddenToy] ? `
+            <button id="toy-target" class="poppy-target toy-target" aria-label="Collect hidden toy">
+              <div style="width:42px;height:42px">${ITEMS[this.level.hiddenToy].svg}</div>
+            </button>
+          ` : ''}
 
           <!-- Foreground Parallax Furniture Layer -->
           ${props.map(p => `

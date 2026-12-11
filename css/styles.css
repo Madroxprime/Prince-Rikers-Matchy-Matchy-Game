@@ -991,6 +991,10 @@ html, body {
   transition: left 0.2s ease, top 0.2s ease;
 }
 
+.toy-target {
+  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.75));
+}
+
 .poppy-prop {
   position: absolute;
   border-radius: 14px;
