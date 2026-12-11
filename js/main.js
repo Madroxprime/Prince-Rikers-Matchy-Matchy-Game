@@ -9,10 +9,12 @@ import {
   isSwappable,
   areAdjacent,
   findMatches,
+  findFirstBooster,
   findHintMove,
   shuffleBoard,
   swapRaw,
   resolveStep,
+  activateSingleBooster,
   activateBoosterSwap
 } from './match3.js';
 
@@ -526,6 +528,18 @@ function areGoalsMet() {
 
 async function finishTurn() {
   if (movesLeft <= 0) {
+    // Detonate any remaining special tiles on the board before scoring!
+    let boosterPos = findFirstBooster(board);
+    if (boosterPos) {
+      tipBar.textContent = 'Setting off leftover specials!';
+      while (boosterPos) {
+        const res = activateSingleBooster(board, boosterPos, currentLevel.items);
+        await handleClearResult(res);
+        await runCascades();
+        boosterPos = findFirstBooster(board);
+      }
+    }
+
     dbRevealed = true;
     updateHUD();
     if (areGoalsMet()) {

@@ -249,6 +249,19 @@ export function resolveStep(board, groups, pivotPos = null, allowedTypes = ITEM_
   return executeClears(board, Array.from(toClear.values()), boosterSpawns, allowedTypes);
 }
 
+export function findFirstBooster(board) {
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (board[r][c]?.booster) return { r, c };
+    }
+  }
+  return null;
+}
+
+export function activateSingleBooster(board, pos, allowedTypes = ITEM_KEYS) {
+  return executeClears(board, [pos], [], allowedTypes);
+}
+
 export function activateBoosterSwap(board, a, b, allowedTypes = ITEM_KEYS) {
   const cellA = board[a.r][a.c];
   const cellB = board[b.r][b.c];
