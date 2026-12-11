@@ -141,6 +141,7 @@ function showClosetModal() {
     grid.appendChild(btn);
   }
 
+  modalMsg.style.whiteSpace = '';
   modalMsg.innerHTML = '';
   modalMsg.appendChild(grid);
   modalBtnPrimary.textContent = 'Done';
@@ -710,9 +711,18 @@ btnBack.addEventListener('click', showHome);
 btnClosetHome.addEventListener('click', showClosetModal);
 btnStatsHome.addEventListener('click', showStatsModal);
 
-// Service Worker for PWA installability
+// Service Worker for PWA installability (always check for latest version)
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+    reg.update().catch(() => {});
+  }).catch(() => {});
+
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
 }
 
 renderHome();
