@@ -36,15 +36,16 @@ export const LEVELS = [
   },
   {
     id: 4,
-    name: "Poppy's Hide & Seek",
-    mode: 'poppy',
-    poppy: true,
-    hiddenToy: 'spring',
-    poppyRounds: 3,
-    propCount: 4,
-    speedLimit: 1.5,
-    gyroJerkLimit: 9.5,
-    tip: ''
+    name: 'Bonus: Plastic Spring',
+    room: 'dresser',
+    bonus: true,
+    unlockToy: 'spring',
+    goalToyMatches: { kind: 'spring', count: 2, label: 'Springs', icon: '🌀' },
+    moves: 8,
+    dbGoal: 55,
+    items: ['spring', 'glasses', 'earbuds', 'remote', 'socks'],
+    tip: 'Bonus: Match Plastic Springs 2× to see them boing & unlock them!',
+    blockers: []
   },
   {
     id: 5,
@@ -100,15 +101,19 @@ export const LEVELS = [
   },
   {
     id: 8,
-    name: 'Shy Huntress',
-    mode: 'poppy',
-    poppy: true,
-    hiddenToy: 'catnipmouse',
-    poppyRounds: 4,
-    propCount: 5,
-    speedLimit: 1.25,
-    gyroJerkLimit: 7.5,
-    tip: ''
+    name: 'Bonus: Mousey Toy',
+    room: 'nightstand',
+    bonus: true,
+    unlockToy: 'catnipmouse',
+    goalToyMatches: { kind: 'catnipmouse', count: 2, label: 'Mousey', icon: '🐭' },
+    moves: 9,
+    dbGoal: 75,
+    items: ['catnipmouse', 'glasses', 'coffeepens', 'socks', 'plasticbag'],
+    tip: 'Bonus: Match Mousey Toys 2× to pounce neighbors & unlock them!',
+    blockers: [
+      { r: 4, c: 2, kind: 'putty', hp: 1 },
+      { r: 4, c: 4, kind: 'putty', hp: 1 }
+    ]
   },
   {
     id: 9,
@@ -129,13 +134,13 @@ export const LEVELS = [
   },
   {
     id: 10,
-    name: 'House Keys Clatter',
+    name: 'Nightstand Raid',
     room: 'nightstand',
     moves: 11,
     dbGoal: 95,
     goalBlocker: { kind: 'tape', label: 'Tape', icon: '🩹' },
-    items: ['glasses', 'keys', 'jingleball', 'coffeepens', 'plasticbag'],
-    tip: 'Goal: Clear all taped items! House keys are super loud (6 dB)!',
+    items: ['glasses', 'earbuds', 'remote', 'coffeepens', 'plasticbag'],
+    tip: 'Goal: Clear all taped items! Pens in coffee cups are 6 dB each!',
     blockers: [
       { r: 2, c: 2, kind: 'tape', hp: 1 },
       { r: 2, c: 4, kind: 'tape', hp: 1 },
@@ -163,15 +168,19 @@ export const LEVELS = [
   },
   {
     id: 12,
-    name: 'Stealth Master',
-    mode: 'poppy',
-    poppy: true,
-    hiddenToy: 'tennisball',
-    poppyRounds: 4,
-    propCount: 6,
-    speedLimit: 1.1,
-    gyroJerkLimit: 6.5,
-    tip: ''
+    name: 'Bonus: Tennis Ball',
+    room: 'desk',
+    bonus: true,
+    unlockToy: 'tennisball',
+    goalToyMatches: { kind: 'tennisball', count: 2, label: 'Tennis', icon: '🎾' },
+    moves: 10,
+    dbGoal: 95,
+    items: ['tennisball', 'glasses', 'coffeepens', 'remote', 'plasticbag'],
+    tip: 'Bonus: Match Tennis Balls 2× to roll across rows & unlock them!',
+    blockers: [
+      { r: 3, c: 2, kind: 'tape', hp: 1 },
+      { r: 3, c: 4, kind: 'tape', hp: 1 }
+    ]
   },
   {
     id: 13,
@@ -198,7 +207,7 @@ export const LEVELS = [
     moves: 12,
     dbGoal: 120,
     goalBlocker: { kind: 'tape', label: 'Tape', icon: '🩹' },
-    items: ['glasses', 'keys', 'jingleball', 'coffeepens', 'plasticbag', 'socks'],
+    items: ['glasses', 'earbuds', 'remote', 'coffeepens', 'plasticbag', 'socks'],
     tip: 'Goal: Clear all taped items! Make as much noise as you can!',
     blockers: [
       { r: 2, c: 3, kind: 'cardboard', hp: 2 },
@@ -218,7 +227,7 @@ export const LEVELS = [
     moves: 12,
     dbGoal: 130,
     goalBlocker: { kind: 'putty', label: 'Putty', icon: '🟢' },
-    items: ['keys', 'jingleball', 'coffeepens', 'plasticbag', 'remote', 'earbuds'],
+    items: ['glasses', 'socks', 'coffeepens', 'plasticbag', 'remote', 'earbuds'],
     tip: 'Riker Boss: Clear all puttied items and bring maximum clatter!',
     blockers: [
       { r: 2, c: 2, kind: 'cardboard', hp: 2 },
@@ -235,14 +244,18 @@ export const LEVELS = [
   },
   {
     id: 16,
-    name: "Poppy's Toy Stash",
-    mode: 'poppy',
-    poppy: true,
-    hiddenToy: 'rainbowribbon',
-    poppyRounds: 5,
-    propCount: 6,
-    speedLimit: 1.0,
-    gyroJerkLimit: 6.0,
-    tip: ''
+    name: 'Bonus: Rainbow Ribbon',
+    room: 'nightstand',
+    bonus: true,
+    unlockToy: 'rainbowribbon',
+    goalToyMatches: { kind: 'rainbowribbon', count: 2, label: 'Ribbon', icon: '🎀' },
+    moves: 11,
+    dbGoal: 120,
+    items: ['rainbowribbon', 'glasses', 'socks', 'coffeepens', 'plasticbag'],
+    tip: 'Bonus: Match Rainbow Ribbons 2× to whip down columns & unlock them!',
+    blockers: [
+      { r: 3, c: 2, kind: 'padded', hp: 2 },
+      { r: 3, c: 4, kind: 'padded', hp: 2 }
+    ]
   }
 ];

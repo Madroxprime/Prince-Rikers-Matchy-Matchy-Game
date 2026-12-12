@@ -2,7 +2,6 @@ import { ITEMS } from './items.js';
 import { LEVELS } from './levels.js';
 import { UNLOCKABLES } from './unlockables.js';
 import { RoomStage, renderHomeHero } from './roomStage.js';
-import { PoppyGame } from './poppyGame.js';
 import {
   ROWS,
   COLS,
@@ -13,6 +12,8 @@ import {
   findMatches,
   findFirstBooster,
   findHintMove,
+  hasBottomMove,
+  stirBottomRows,
   shuffleBoard,
   swapRaw,
   resolveStep,
@@ -32,13 +33,13 @@ let movesLeft = 0;
 let dbCurrent = 0;
 let dbRevealed = false;
 let initialGoalBlockers = 0;
+let toyMatchesCount = 0;
 let clatterLog = [];
 let selected = null;
 let isBusy = false;
 let hintTimer = null;
 let hintCells = [];
 let pointerStart = null;
-let poppyInstance = null;
 
 // DOM
 const screenHome = document.getElementById('screen-home');
@@ -47,6 +48,7 @@ const homeHero = document.getElementById('home-hero');
 const levelGrid = document.getElementById('level-grid');
 const totalStarsEl = document.getElementById('total-stars');
 const btnPlayNext = document.getElementById('btn-play-next');
+const btnToysHome = document.getElementById('btn-toys-home');
 const btnClosetHome = document.getElementById('btn-closet-home');
 const btnStatsHome = document.getElementById('btn-stats-home');
 const btnBack = document.getElementById('btn-back');
@@ -60,7 +62,6 @@ const tipBar = document.getElementById('level-tip-bar');
 const thoughtBubbleWrap = document.getElementById('thought-bubble-wrap');
 const boardEl = document.getElementById('game-board');
 const roomStageEl = document.getElementById('room-stage');
-const poppyContainer = document.getElementById('poppy-container');
 const roomStage = new RoomStage(roomStageEl);
 
 const modalOverlay = document.getElementById('modal-overlay');
@@ -76,17 +77,18 @@ function loadProgress() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      return { unlocked: 1, stars: {}, accessory: 'none', foundToys: [], ...parsed };
+      return { unlocked: 1, stars: {}, accessory: 'none', foundToys: [], disabledToys: [], ...parsed };
     }
-  } catch {}
-  return { unlocked: 1, stars: {}, accessory: 'none', foundToys: [] };
+  } catch { }
+  return { unlocked: 1, stars: {}, accessory: 'none', foundToys: [], disabledToys: [] };
 }
 
 function buildLevelItems(baseItems) {
-  const found = progress.foundToys || [];
-  if (found.length === 0) return baseItems;
-  // Prioritize newly found toys alongside classic items (up to 6 types so matches stay snappy)
-  return Array.from(new Set([...found, ...baseItems])).slice(0, 6);
+  const disabled = new Set(progress.disabledToys || []);
+  const activeFound = (progress.foundToys || []).filter(t => !disabled.has(t));
+  if (activeFound.length === 0) return baseItems;
+  // Prioritize enabled special toys alongside classic items (up to 6 types so matches stay snappy)
+  return Array.from(new Set([...activeFound, ...baseItems])).slice(0, 6);
 }
 
 function getTotalStars() {
@@ -101,7 +103,7 @@ function loadStats() {
   try {
     const raw = localStorage.getItem(STATS_KEY);
     if (raw) return JSON.parse(raw);
-  } catch {}
+  } catch { }
   return [];
 }
 
@@ -120,6 +122,61 @@ function recordPlayStat(won, stars) {
   // Keep last 200 runs
   if (stats.length > 200) stats.splice(0, stats.length - 200);
   localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+}
+
+const SPECIAL_TOYS = [
+  { id: 'spring', name: 'Plastic Spring', icon: '🌀', night: 4, desc: 'Boings to bottom half' },
+  { id: 'catnipmouse', name: 'Mousey Toy', icon: '🐭', night: 8, desc: 'Pounces 1 neighbor' },
+  { id: 'tennisball', name: 'Tennis Ball', icon: '🎾', night: 12, desc: 'Rolls across row' },
+  { id: 'rainbowribbon', name: 'Rainbow Ribbon', icon: '🎀', night: 16, desc: 'Whips down column' }
+];
+
+function showToysModal() {
+  const found = new Set(progress.foundToys || []);
+  const disabled = new Set(progress.disabledToys || []);
+
+  modalEmoji.textContent = '🎁';
+  modalTitle.textContent = 'Special Toys';
+  modalStars.textContent = 'Toggle unlocked tiles on/off';
+
+  const grid = document.createElement('div');
+  grid.className = 'closet-grid';
+  for (const toy of SPECIAL_TOYS) {
+    const unlocked = found.has(toy.id);
+    const enabled = unlocked && !disabled.has(toy.id);
+    const btn = document.createElement('button');
+    btn.className = `closet-item${enabled ? ' equipped' : ''}${unlocked ? '' : ' locked'}`;
+    btn.disabled = !unlocked;
+    btn.innerHTML = `
+      <div style="font-size:20px">${toy.icon}</div>
+      <div>${toy.name}</div>
+      <span>${unlocked ? (enabled ? 'ON • ' + toy.desc : 'OFF • Tap to enable') : `🔒 Night ${toy.night}`}</span>
+    `;
+    if (unlocked) {
+      btn.onclick = () => {
+        if (!progress.disabledToys) progress.disabledToys = [];
+        if (disabled.has(toy.id)) {
+          progress.disabledToys = progress.disabledToys.filter(t => t !== toy.id);
+        } else {
+          progress.disabledToys.push(toy.id);
+        }
+        saveProgress();
+        showToysModal();
+      };
+    }
+    grid.appendChild(btn);
+  }
+
+  modalMsg.style.whiteSpace = '';
+  modalMsg.innerHTML = '';
+  modalMsg.appendChild(grid);
+  modalBtnPrimary.textContent = 'Done';
+  modalBtnPrimary.onclick = () => {
+    modalMsg.innerHTML = '';
+    modalOverlay.classList.add('hidden');
+  };
+  modalBtnSecondary.style.display = 'none';
+  modalOverlay.classList.remove('hidden');
 }
 
 function showClosetModal() {
@@ -205,10 +262,6 @@ function showStatsModal() {
 function showHome() {
   clearHint();
   roomStage.stopPacing();
-  if (poppyInstance) {
-    poppyInstance.destroy();
-    poppyInstance = null;
-  }
   screenGame.classList.remove('active');
   screenHome.classList.add('active');
   renderHome();
@@ -227,7 +280,7 @@ function renderHome() {
     const btn = document.createElement('button');
     btn.className = `level-card${lvl.id === progress.unlocked ? ' current' : ''}`;
     btn.innerHTML = `
-      <span class="level-num">Night ${lvl.id}${lvl.mode === 'poppy' ? ' 🐾' : ''}</span>
+      <span class="level-num">Night ${lvl.id}${lvl.bonus ? ' 🎁' : ''}</span>
       <span class="level-name">${lvl.name}</span>
       <span class="level-stars">${'★'.repeat(stars) + '☆'.repeat(3 - stars)}</span>
     `;
@@ -243,10 +296,6 @@ function renderHome() {
 
 async function startLevel(levelId) {
   currentLevel = LEVELS.find(l => l.id === levelId) || LEVELS[0];
-  if (poppyInstance) {
-    poppyInstance.destroy();
-    poppyInstance = null;
-  }
 
   screenHome.classList.remove('active');
   screenGame.classList.add('active');
@@ -254,40 +303,9 @@ async function startLevel(levelId) {
   hudTitle.textContent = `Night ${currentLevel.id}: ${currentLevel.name}`;
   tipBar.textContent = currentLevel.tip;
 
-  if (currentLevel.mode === 'poppy') {
-    tipBar.style.display = 'none';
-    thoughtBubbleWrap.style.display = 'none';
-    roomStageEl.style.display = 'none';
-    poppyContainer.classList.remove('hidden');
-    hudDbText.textContent = '🐾 Poppy';
-    hudBar.style.width = '100%';
-    hudMoves.textContent = '🐾';
-    hudBlockerGoal.style.display = 'none';
-
-    const alreadyFound = currentLevel.hiddenToy
-      ? (progress.foundToys || []).includes(currentLevel.hiddenToy)
-      : true;
-
-    poppyInstance = new PoppyGame(
-      poppyContainer,
-      currentLevel,
-      alreadyFound,
-      (toyId) => {
-        if (!progress.foundToys) progress.foundToys = [];
-        if (!progress.foundToys.includes(toyId)) {
-          progress.foundToys.push(toyId);
-          saveProgress();
-        }
-      },
-      (stars, foundNewToy) => finishPoppyWin(stars, foundNewToy)
-    );
-    return;
-  }
-
   tipBar.style.display = '';
   thoughtBubbleWrap.style.display = '';
   roomStageEl.style.display = '';
-  poppyContainer.classList.add('hidden');
 
   currentLevelItems = buildLevelItems(currentLevel.items);
   board = createBoard({ ...currentLevel, items: currentLevelItems });
@@ -297,6 +315,7 @@ async function startLevel(levelId) {
   initialGoalBlockers = currentLevel.goalBlocker
     ? countBlockers(board, currentLevel.goalBlocker.kind)
     : 0;
+  toyMatchesCount = 0;
   clatterLog = [];
   selected = null;
   isBusy = true;
@@ -306,7 +325,7 @@ async function startLevel(levelId) {
   thoughtBubbleWrap.classList.add('intro-hidden');
   roomStageEl.classList.add('intro-hidden');
 
-  roomStage.reset(Boolean(currentLevel.poppy), progress.accessory || 'none');
+  roomStage.reset(Boolean(currentLevel.bonus), progress.accessory || 'none');
 
   updateHUD();
   renderBoard();
@@ -323,37 +342,6 @@ async function startLevel(levelId) {
   roomStage.startPacing();
   isBusy = false;
   scheduleHint();
-}
-
-function finishPoppyWin(stars, foundNewToy = false) {
-  const prevTotalStars = getTotalStars();
-  progress.stars[currentLevel.id] = Math.max(progress.stars[currentLevel.id] || 0, stars);
-  if (currentLevel.id >= progress.unlocked && currentLevel.id < LEVELS.length) {
-    progress.unlocked = currentLevel.id + 1;
-  }
-  saveProgress();
-  const newTotalStars = getTotalStars();
-  const newlyUnlocked = UNLOCKABLES.filter(u => u.stars > prevTotalStars && u.stars <= newTotalStars);
-  const toyName = foundNewToy && currentLevel.hiddenToy ? ITEMS[currentLevel.hiddenToy]?.name : null;
-
-  modalEmoji.textContent = '🐾';
-  modalTitle.textContent = 'Poppy Found!';
-  modalStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
-  modalMsg.style.whiteSpace = 'pre-line';
-  modalMsg.textContent =
-    (toyName ? `🎁 Added ${toyName} to Riker's Match-3 tile pool!` : 'Mrrp! ♥') +
-    (newlyUnlocked.length ? `\n\n🎉 New Riker Unlock: ${newlyUnlocked.map(u => `${u.icon} ${u.name}`).join(', ')}!` : '');
-
-  modalBtnSecondary.style.display = '';
-  const hasNext = currentLevel.id < LEVELS.length;
-  modalBtnPrimary.textContent = hasNext ? `Next: Night ${currentLevel.id + 1}` : 'Play Again';
-  modalBtnPrimary.onclick = () => startLevel(hasNext ? currentLevel.id + 1 : 1);
-  modalBtnSecondary.textContent = 'Level Map';
-  modalBtnSecondary.onclick = () => {
-    modalOverlay.classList.add('hidden');
-    showHome();
-  };
-  modalOverlay.classList.remove('hidden');
 }
 
 function updateHUD() {
@@ -375,6 +363,12 @@ function updateHUD() {
     hudBlockerGoal.style.display = 'inline-block';
     hudBlockerGoal.textContent = `${currentLevel.goalBlocker.icon} ${cleared}/${initialGoalBlockers}`;
     hudBlockerGoal.classList.toggle('done', remaining === 0);
+  } else if (currentLevel.goalToyMatches) {
+    const target = currentLevel.goalToyMatches.count;
+    const shown = Math.min(target, toyMatchesCount);
+    hudBlockerGoal.style.display = 'inline-block';
+    hudBlockerGoal.textContent = `${currentLevel.goalToyMatches.icon} ${shown}/${target}`;
+    hudBlockerGoal.classList.toggle('done', toyMatchesCount >= target);
   } else {
     hudBlockerGoal.style.display = 'none';
   }
@@ -434,8 +428,8 @@ function renderBoard(poppingSet = null, animateFall = false) {
               badge.className = 'booster-badge';
               badge.textContent =
                 cell.booster === 'row' ? '↔' :
-                cell.booster === 'col' ? '↕' :
-                cell.booster === 'bomb' ? '💥' : '😺';
+                  cell.booster === 'col' ? '↕' :
+                    cell.booster === 'bomb' ? '💥' : '😺';
               inner.appendChild(badge);
             }
             cellEl.appendChild(inner);
@@ -598,6 +592,8 @@ async function handleClearResult(res) {
     if (navigator.vibrate) navigator.vibrate([18, 30, 25]);
     telegraphBoosters(res.triggeredBoosters, res.clearedCells);
     await wait(340);
+  } else if (res.toySpecials && res.toySpecials.length > 0) {
+    await animateToySpecials(res.toySpecials);
   }
 
   const popSet = new Set(res.clearedCells.map(p => `${p.r},${p.c}`));
@@ -605,6 +601,9 @@ async function handleClearResult(res) {
   if (navigator.vibrate) navigator.vibrate(14);
 
   dbCurrent += res.dbGained;
+  if (currentLevel.goalToyMatches && res.toySpecials) {
+    toyMatchesCount += res.toySpecials.filter(ts => ts.kind === currentLevel.goalToyMatches.kind).length;
+  }
   updateHUD();
 
   const item = ITEMS[res.dominantItem] || ITEMS.coffeepens;
@@ -654,10 +653,107 @@ function telegraphBoosters(boosters, clearedCells) {
   }
 }
 
+async function animateToySpecials(toySpecials) {
+  const getCellEl = (r, c) => boardEl.querySelector(`.board-cell[data-r="${r}"][data-c="${c}"]`);
+
+  // Beat 1: Collapse matched toy tiles into one anchor tile
+  for (const ts of toySpecials) {
+    const anchorEl = getCellEl(ts.from.r, ts.from.c);
+    if (!anchorEl) continue;
+    const anchorRect = anchorEl.getBoundingClientRect();
+    for (const p of ts.groupCells || []) {
+      if (p.r === ts.from.r && p.c === ts.from.c) continue;
+      const cellEl = getCellEl(p.r, p.c);
+      const inner = cellEl?.querySelector('.tile-inner');
+      if (inner) {
+        const r = cellEl.getBoundingClientRect();
+        const dx = anchorRect.left - r.left;
+        const dy = anchorRect.top - r.top;
+        inner.style.transition = 'transform 0.16s ease-in, opacity 0.16s ease-in';
+        inner.style.transform = `translate(${dx}px, ${dy}px) scale(0.75)`;
+        inner.style.opacity = '0.3';
+      }
+    }
+  }
+  await wait(165);
+
+  // Beat 2: Jump off the anchor tile and physically animate to the target tile
+  const flyers = [];
+  for (const ts of toySpecials) {
+    const fromEl = getCellEl(ts.from.r, ts.from.c);
+    const toEl = getCellEl(ts.to.r, ts.to.c);
+    if (!fromEl || !toEl) continue;
+
+    const fromInner = fromEl.querySelector('.tile-inner');
+    if (fromInner) fromInner.style.opacity = '0';
+
+    const fromRect = fromEl.getBoundingClientRect();
+    const toRect = toEl.getBoundingClientRect();
+    const dx = toRect.left - fromRect.left;
+    const dy = toRect.top - fromRect.top;
+
+    const flyer = document.createElement('div');
+    flyer.className = 'flying-toy';
+    flyer.style.left = `${fromRect.left}px`;
+    flyer.style.top = `${fromRect.top}px`;
+    flyer.style.width = `${fromRect.width}px`;
+    flyer.style.height = `${fromRect.height}px`;
+    flyer.innerHTML = ITEMS[ts.kind]?.svg || '';
+    document.body.appendChild(flyer);
+
+    let keyframes;
+    if (ts.kind === 'spring') {
+      // High boing arc with a bounce!
+      keyframes = [
+        { transform: 'translate(0px, 0px) scale(1)' },
+        { transform: `translate(${dx * 0.35}px, ${dy * 0.35 - 42}px) scale(1.25) rotate(18deg)` },
+        { transform: `translate(${dx * 0.7}px, ${dy * 0.7 - 18}px) scale(1.1) rotate(-14deg)` },
+        { transform: `translate(${dx}px, ${dy}px) scale(1.2) rotate(10deg)` }
+      ];
+    } else if (ts.kind === 'tennisball') {
+      // Rolling spin across the row
+      keyframes = [
+        { transform: 'translate(0px, 0px) rotate(0deg) scale(1)' },
+        { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 10}px) rotate(220deg) scale(1.15)` },
+        { transform: `translate(${dx}px, ${dy}px) rotate(420deg) scale(1.15)` }
+      ];
+    } else {
+      // Pounce / Swish arc
+      keyframes = [
+        { transform: 'translate(0px, 0px) scale(1)' },
+        { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 24}px) scale(1.2)` },
+        { transform: `translate(${dx}px, ${dy}px) scale(1.15)` }
+      ];
+    }
+
+    const anim = flyer.animate(keyframes, { duration: 320, easing: 'ease-in-out', fill: 'forwards' });
+    flyers.push({ flyer, anim, toEl, dx, dy });
+  }
+
+  await Promise.all(flyers.map(f => f.anim.finished.catch(() => { })));
+
+  // Beat 3: Knock both the target tile and the toy off the board!
+  for (const { flyer, toEl, dx, dy } of flyers) {
+    const targetInner = toEl.querySelector('.tile-inner');
+    if (targetInner) targetInner.classList.add('knocked-off');
+    flyer.animate(
+      [
+        { transform: `translate(${dx}px, ${dy}px) scale(1.15)`, opacity: 1 },
+        { transform: `translate(${dx + 16}px, ${dy + 46}px) rotate(35deg) scale(0.55)`, opacity: 0 }
+      ],
+      { duration: 220, easing: 'ease-in', fill: 'forwards' }
+    ).finished.then(() => flyer.remove()).catch(() => flyer.remove());
+  }
+  await wait(220);
+}
+
 function areGoalsMet() {
   if (dbCurrent < currentLevel.dbGoal) return false;
   if (currentLevel.goalBlocker) {
-    return countBlockers(board, currentLevel.goalBlocker.kind) === 0;
+    if (countBlockers(board, currentLevel.goalBlocker.kind) > 0) return false;
+  }
+  if (currentLevel.goalToyMatches) {
+    if (toyMatchesCount < currentLevel.goalToyMatches.count) return false;
   }
   return true;
 }
@@ -693,6 +789,10 @@ async function finishTurn() {
     shuffleBoard(board, currentLevelItems);
     tipBar.textContent = 'Riker pawed the room around for more stuff to clatter!';
     renderBoard();
+  } else if (!hasBottomMove(board)) {
+    stirBottomRows(board, currentLevelItems);
+    tipBar.textContent = 'Riker stirred up the bottom of the board!';
+    renderBoard();
   }
 
   isBusy = false;
@@ -712,20 +812,31 @@ function handleWin() {
   if (currentLevel.id >= progress.unlocked && currentLevel.id < LEVELS.length) {
     progress.unlocked = currentLevel.id + 1;
   }
+
+  // Unlock bonus toy if this was a Bonus Night!
+  let unlockedToyName = null;
+  if (currentLevel.unlockToy) {
+    if (!progress.foundToys) progress.foundToys = [];
+    if (!progress.foundToys.includes(currentLevel.unlockToy)) {
+      progress.foundToys.push(currentLevel.unlockToy);
+      unlockedToyName = ITEMS[currentLevel.unlockToy]?.name || currentLevel.unlockToy;
+    }
+  }
   saveProgress();
   const newTotalStars = getTotalStars();
   const newlyUnlocked = UNLOCKABLES.filter(u => u.stars > prevTotalStars && u.stars <= newTotalStars);
 
   const loudLabel =
     stars === 3 ? 'MAXIMUM CLATTER!' :
-    stars === 2 ? 'Super Loud!' :
-    'Just Loud Enough!';
+      stars === 2 ? 'Super Loud!' :
+        'Just Loud Enough!';
 
   modalEmoji.textContent = '🧡';
   modalTitle.textContent = 'Amanda Woke Up!';
   modalStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
   modalMsg.style.whiteSpace = 'pre-line';
   modalMsg.textContent = `Riker hit ${dbCurrent} dB (${loudLabel})!` +
+    (unlockedToyName ? `\n\n🎁 Unlocked ${unlockedToyName} for all levels!` : '') +
     (newlyUnlocked.length ? `\n\n🎉 New Riker Unlock: ${newlyUnlocked.map(u => `${u.icon} ${u.name}`).join(', ')}!` : '');
 
   modalBtnSecondary.style.display = '';
@@ -753,9 +864,12 @@ function handleLoss() {
   const remaining = currentLevel.goalBlocker
     ? countBlockers(board, currentLevel.goalBlocker.kind)
     : 0;
-  modalMsg.textContent = remaining > 0
-    ? `Riker still had ${remaining} ${currentLevel.goalBlocker.label.toLowerCase()} left to clear (${dbCurrent} / ${currentLevel.dbGoal} dB).`
-    : `Riker reached ${dbCurrent} / ${currentLevel.dbGoal} dB. Try matching 4+ items for louder boosters!`;
+  const missingToy = currentLevel.goalToyMatches && toyMatchesCount < currentLevel.goalToyMatches.count;
+  modalMsg.textContent = missingToy
+    ? `Match ${currentLevel.goalToyMatches.label} ${currentLevel.goalToyMatches.count}× (${toyMatchesCount}/${currentLevel.goalToyMatches.count}) to unlock it!`
+    : remaining > 0
+      ? `Riker still had ${remaining} ${currentLevel.goalBlocker.label.toLowerCase()} left to clear (${dbCurrent} / ${currentLevel.dbGoal} dB).`
+      : `Riker reached ${dbCurrent} / ${currentLevel.dbGoal} dB. Try matching 4+ items for louder boosters!`;
 
   modalBtnPrimary.textContent = 'Try Night Again';
   modalBtnPrimary.onclick = () => startLevel(currentLevel.id);
@@ -792,14 +906,15 @@ function wait(ms) {
 
 // Navigation wiring
 btnBack.addEventListener('click', showHome);
+btnToysHome.addEventListener('click', showToysModal);
 btnClosetHome.addEventListener('click', showClosetModal);
 btnStatsHome.addEventListener('click', showStatsModal);
 
 // Service Worker for PWA installability (always check for latest version)
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-    reg.update().catch(() => {});
-  }).catch(() => {});
+    reg.update().catch(() => { });
+  }).catch(() => { });
 
   let refreshing = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {

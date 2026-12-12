@@ -190,6 +190,53 @@ export function findHintMove(board) {
   return null;
 }
 
+export function hasBottomMove(board) {
+  const startRow = ROWS - 3;
+  for (let r = startRow; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const a = { r, c };
+      if (!isSwappable(board[r][c])) continue;
+      const neighbors = [{ r, c: c + 1 }, { r: r + 1, c }, { r: r - 1, c }];
+      for (const b of neighbors) {
+        if (b.r < 0 || b.r >= ROWS || b.c >= COLS || !isSwappable(board[b.r][b.c])) continue;
+        if (board[a.r][a.c].booster && board[b.r][b.c].booster) return true;
+        if (board[a.r][a.c].booster === 'yowl' || board[b.r][b.c].booster === 'yowl') return true;
+        swapRaw(board, a, b);
+        const matches = findMatches(board);
+        swapRaw(board, a, b);
+        if (matches.length > 0) return true;
+      }
+    }
+  }
+  return false;
+}
+
+export function stirBottomRows(board, allowedTypes = ITEM_KEYS) {
+  const coords = [];
+  const types = [];
+  for (let r = ROWS - 3; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (isSwappable(board[r][c])) {
+        coords.push({ r, c });
+        types.push(board[r][c].type);
+      }
+    }
+  }
+  if (coords.length < 4) return false;
+
+  for (let attempt = 0; attempt < 20; attempt++) {
+    for (let i = types.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [types[i], types[j]] = [types[j], types[i]];
+    }
+    coords.forEach((pos, idx) => {
+      board[pos.r][pos.c].type = types[idx];
+    });
+    if (findMatches(board).length === 0 && hasBottomMove(board)) return true;
+  }
+  return shuffleBoard(board, allowedTypes);
+}
+
 export function shuffleBoard(board, allowedTypes = ITEM_KEYS) {
   const coords = [];
   const types = [];
@@ -231,6 +278,7 @@ export function swapRaw(board, a, b) {
 export function resolveStep(board, groups, pivotPos = null, allowedTypes = ITEM_KEYS) {
   const toClear = new Map();
   const boosterSpawns = [];
+  const toySpecials = [];
 
   for (const g of groups) {
     let spawnAt = null;
@@ -245,20 +293,24 @@ export function resolveStep(board, groups, pivotPos = null, allowedTypes = ITEM_
       toClear.set(`${p.r},${p.c}`, p);
     }
 
-    // Poppy's 4 collectible toys each have a unique bonus behavior when matched!
+    // Poppy's 4 collectible toys each act as a mini-special that helps stir the board!
     const anchor = g.cells[0];
     if (g.type === 'spring') {
-      // Boings to 1 random other tile on the board
-      const rr = Math.floor(Math.random() * ROWS);
+      // Boings to 1 random tile in the bottom half of the board
+      const rr = Math.floor(ROWS / 2) + Math.floor(Math.random() * Math.ceil(ROWS / 2));
       const cc = Math.floor(Math.random() * COLS);
-      if (board[rr][cc]) toClear.set(`${rr},${cc}`, { r: rr, c: cc });
+      if (board[rr]?.[cc] && !toClear.has(`${rr},${cc}`)) {
+        toClear.set(`${rr},${cc}`, { r: rr, c: cc });
+        toySpecials.push({ from: anchor, to: { r: rr, c: cc }, groupCells: g.cells, kind: 'spring', label: 'BOING!' });
+      }
     } else if (g.type === 'catnipmouse') {
-      // Pounces 1 adjacent neighbor (great for nibbling blockers)
-      for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+      // Pounces 1 adjacent neighbor (prefers downward to nibble & stir lower rows)
+      for (const [dr, dc] of [[1, 0], [0, -1], [0, 1], [-1, 0]]) {
         const nr = anchor.r + dr;
         const nc = anchor.c + dc;
         if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && !toClear.has(`${nr},${nc}`) && board[nr][nc]) {
           toClear.set(`${nr},${nc}`, { r: nr, c: nc });
+          toySpecials.push({ from: anchor, to: { r: nr, c: nc }, groupCells: g.cells, kind: 'catnipmouse', label: 'POUNCE!' });
           break;
         }
       }
@@ -267,21 +319,23 @@ export function resolveStep(board, groups, pivotPos = null, allowedTypes = ITEM_
       for (let cc = 0; cc < COLS; cc++) {
         if (!toClear.has(`${anchor.r},${cc}`) && board[anchor.r][cc]) {
           toClear.set(`${anchor.r},${cc}`, { r: anchor.r, c: cc });
+          toySpecials.push({ from: anchor, to: { r: anchor.r, c: cc }, groupCells: g.cells, kind: 'tennisball', label: 'ROLL!' });
           break;
         }
       }
     } else if (g.type === 'rainbowribbon') {
-      // Swishes and hits 1 extra tile in the same column
-      for (let rr = 0; rr < ROWS; rr++) {
+      // Swishes down to hit the lowest available tile in the same column
+      for (let rr = ROWS - 1; rr >= 0; rr--) {
         if (!toClear.has(`${rr},${anchor.c}`) && board[rr][anchor.c]) {
           toClear.set(`${rr},${anchor.c}`, { r: rr, c: anchor.c });
+          toySpecials.push({ from: anchor, to: { r: rr, c: anchor.c }, groupCells: g.cells, kind: 'rainbowribbon', label: 'SWISH!' });
           break;
         }
       }
     }
   }
 
-  return executeClears(board, Array.from(toClear.values()), boosterSpawns, allowedTypes);
+  return executeClears(board, Array.from(toClear.values()), boosterSpawns, allowedTypes, toySpecials);
 }
 
 export function findFirstBooster(board) {
@@ -329,7 +383,7 @@ export function activateBoosterSwap(board, a, b, allowedTypes = ITEM_KEYS) {
   return executeClears(board, Array.from(targets.values()), [], allowedTypes);
 }
 
-function executeClears(board, initialTargets, boosterSpawns, allowedTypes) {
+function executeClears(board, initialTargets, boosterSpawns, allowedTypes, toySpecials = []) {
   const clearedMap = new Map();
   const queue = [...initialTargets];
   const adjacentDamage = new Set();
@@ -487,6 +541,7 @@ function executeClears(board, initialTargets, boosterSpawns, allowedTypes) {
   return {
     clearedCells: Array.from(clearedMap.values()),
     triggeredBoosters,
+    toySpecials,
     dbGained,
     dominantItem
   };

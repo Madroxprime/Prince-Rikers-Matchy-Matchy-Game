@@ -7,10 +7,8 @@ const SPOTS = {
   plasticbag: { x: 78, y: 102 }, // Floor in front of dresser
   glasses: { x: 108, y: 78 },    // Nightstand
   remote: { x: 126, y: 78 },     // Nightstand
-  keys: { x: 116, y: 78 },       // Nightstand
   earbuds: { x: 318, y: 82 },    // Laundry hamper on far side of bed
   catnipmouse: { x: 306, y: 98 },// By the hamper
-  jingleball: { x: 280, y: 106 },// Floor near bed/hamper
   rainbowribbon: { x: 294, y: 104 },// Near hamper
   spring: { x: 84, y: 104 },     // Floor by dresser
   tennisball: { x: 158, y: 106 },// Under edge of bed
