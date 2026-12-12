@@ -244,6 +244,41 @@ export function resolveStep(board, groups, pivotPos = null, allowedTypes = ITEM_
     for (const p of g.cells) {
       toClear.set(`${p.r},${p.c}`, p);
     }
+
+    // Poppy's 4 collectible toys each have a unique bonus behavior when matched!
+    const anchor = g.cells[0];
+    if (g.type === 'spring') {
+      // Boings to 1 random other tile on the board
+      const rr = Math.floor(Math.random() * ROWS);
+      const cc = Math.floor(Math.random() * COLS);
+      if (board[rr][cc]) toClear.set(`${rr},${cc}`, { r: rr, c: cc });
+    } else if (g.type === 'catnipmouse') {
+      // Pounces 1 adjacent neighbor (great for nibbling blockers)
+      for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+        const nr = anchor.r + dr;
+        const nc = anchor.c + dc;
+        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && !toClear.has(`${nr},${nc}`) && board[nr][nc]) {
+          toClear.set(`${nr},${nc}`, { r: nr, c: nc });
+          break;
+        }
+      }
+    } else if (g.type === 'tennisball') {
+      // Rolls and hits 1 extra tile in the same row
+      for (let cc = 0; cc < COLS; cc++) {
+        if (!toClear.has(`${anchor.r},${cc}`) && board[anchor.r][cc]) {
+          toClear.set(`${anchor.r},${cc}`, { r: anchor.r, c: cc });
+          break;
+        }
+      }
+    } else if (g.type === 'rainbowribbon') {
+      // Swishes and hits 1 extra tile in the same column
+      for (let rr = 0; rr < ROWS; rr++) {
+        if (!toClear.has(`${rr},${anchor.c}`) && board[rr][anchor.c]) {
+          toClear.set(`${rr},${anchor.c}`, { r: rr, c: anchor.c });
+          break;
+        }
+      }
+    }
   }
 
   return executeClears(board, Array.from(toClear.values()), boosterSpawns, allowedTypes);

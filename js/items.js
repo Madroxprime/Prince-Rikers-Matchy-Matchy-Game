@@ -184,19 +184,18 @@ export const ITEMS = {
       </g>
     </svg>`
   },
-  rabbitsfoot: {
-    id: 'rabbitsfoot',
-    name: "Rabbit's Foot",
+  rainbowribbon: {
+    id: 'rainbowribbon',
+    name: 'Rainbow Ribbon',
     db: 5,
-    words: ['THUMP!', 'FLUFF!', 'BAP!'],
-    color: '#fde68a',
+    words: ['SWISH!', 'WHIP!', 'FLICK!'],
+    color: '#f472b6',
     svg: `<svg viewBox="0 0 48 48">
-      <circle cx="24" cy="11" r="4.5" fill="none" stroke="#94a3b8" stroke-width="2.5"/>
-      <path d="M18 16 C14 22 14 34 19 39 C22 42 28 42 30 38 C34 32 32 20 27 16 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
-      <circle cx="20" cy="36" r="2.2" fill="#fde68a"/>
-      <circle cx="24" cy="38" r="2.2" fill="#fde68a"/>
-      <circle cx="28" cy="36" r="2.2" fill="#fde68a"/>
-      <rect x="20.5" y="14" width="7" height="4" rx="1.5" fill="#d97706"/>
+      <line x1="10" y1="38" x2="22" y2="12" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+      <path d="M22 12 Q32 8 28 18 Q24 26 36 24 Q42 23 36 33" stroke="#f43f5e" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      <path d="M22 13 Q34 11 29 20 Q25 28 37 26" stroke="#facc15" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M22 14 Q35 14 30 22 Q27 29 38 28" stroke="#38bdf8" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <circle cx="22" cy="12" r="2.2" fill="#fbbf24"/>
     </svg>`
   },
   spring: {

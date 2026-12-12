@@ -1,41 +1,92 @@
 import { ITEMS } from './items.js';
 
-// Poppy's Gyroscope Hide & Seek mini-game!
-// Tilt your phone slowly (or drag gently) to shift foreground props and peek behind them.
-// Move too fast and shy Poppy gets startled and darts to a new spot!
+// Cozy, no-fail Poppy Peek-a-Boo mini-game!
+// Tilt your phone (or drag gently) to shift the furniture and spot Poppy peeking out.
 
 const PROPS = [
-  { id: 'curtain', label: 'Curtains', x: 16, y: 12, w: 34, h: 42, depth: 1.5, color: '#4338ca', icon: '🪟' },
-  { id: 'dresser', label: 'Dresser', x: 6, y: 52, w: 28, h: 40, depth: 1.1, color: '#9a3412', icon: '🗄️' },
-  { id: 'bed', label: 'Quilt', x: 36, y: 46, w: 34, h: 36, depth: 1.35, color: '#4f46e5', icon: '🛏️' },
-  { id: 'hamper', label: 'Hamper', x: 72, y: 50, w: 24, h: 40, depth: 1.6, color: '#475569', icon: '🧺' },
-  { id: 'box', label: 'Box', x: 54, y: 16, w: 26, h: 28, depth: 1.45, color: '#b45309', icon: '📦' },
-  { id: 'plant', label: 'Plant', x: 76, y: 14, w: 20, h: 32, depth: 1.7, color: '#047857', icon: '🪴' }
+  {
+    id: 'curtain',
+    x: 8, y: 6, w: 34, h: 38, depth: 1.5,
+    svg: `<svg viewBox="0 0 100 100" preserveAspectRatio="none">
+      <rect x="4" y="4" width="92" height="92" rx="10" fill="#312e81" stroke="#6366f1" stroke-width="3"/>
+      <path d="M18 6 Q26 50 14 94 M42 6 Q50 50 38 94 M66 6 Q74 50 62 94 M84 6 Q90 50 82 94" stroke="#4f46e5" stroke-width="5" fill="none"/>
+      <rect x="0" y="2" width="100" height="8" rx="4" fill="#94a3b8"/>
+    </svg>`
+  },
+  {
+    id: 'box',
+    x: 52, y: 10, w: 26, h: 28, depth: 1.4,
+    svg: `<svg viewBox="0 0 100 100" preserveAspectRatio="none">
+      <rect x="6" y="18" width="88" height="76" rx="8" fill="#b45309" stroke="#f59e0b" stroke-width="3"/>
+      <polygon points="6,18 24,4 76,4 94,18" fill="#d97706" stroke="#f59e0b" stroke-width="2"/>
+      <line x1="50" y1="4" x2="50" y2="94" stroke="#78350f" stroke-width="3" stroke-dasharray="6 4"/>
+    </svg>`
+  },
+  {
+    id: 'plant',
+    x: 78, y: 12, w: 18, h: 32, depth: 1.7,
+    svg: `<svg viewBox="0 0 80 120" preserveAspectRatio="none">
+      <ellipse cx="40" cy="36" rx="28" ry="26" fill="#059669"/>
+      <ellipse cx="24" cy="48" rx="18" ry="16" fill="#10b981"/>
+      <ellipse cx="56" cy="48" rx="18" ry="16" fill="#10b981"/>
+      <polygon points="20,66 60,66 52,114 28,114" fill="#b45309" stroke="#f59e0b" stroke-width="2.5"/>
+    </svg>`
+  },
+  {
+    id: 'dresser',
+    x: 4, y: 50, w: 28, h: 42, depth: 1.15,
+    svg: `<svg viewBox="0 0 100 120" preserveAspectRatio="none">
+      <rect x="4" y="6" width="92" height="108" rx="8" fill="#7c2d12" stroke="#c2410c" stroke-width="3"/>
+      <rect x="14" y="18" width="72" height="24" rx="4" fill="#9a3412"/>
+      <rect x="14" y="50" width="72" height="24" rx="4" fill="#9a3412"/>
+      <rect x="14" y="82" width="72" height="24" rx="4" fill="#9a3412"/>
+      <circle cx="50" cy="30" r="3.5" fill="#fbbf24"/>
+      <circle cx="50" cy="62" r="3.5" fill="#fbbf24"/>
+      <circle cx="50" cy="94" r="3.5" fill="#fbbf24"/>
+    </svg>`
+  },
+  {
+    id: 'bed',
+    x: 34, y: 48, w: 36, h: 38, depth: 1.35,
+    svg: `<svg viewBox="0 0 120 100" preserveAspectRatio="none">
+      <rect x="4" y="18" width="112" height="74" rx="12" fill="#4338ca" stroke="#818cf8" stroke-width="3"/>
+      <rect x="12" y="8" width="44" height="22" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+      <rect x="64" y="8" width="44" height="22" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+      <path d="M4 44 H116" stroke="#6366f1" stroke-width="6"/>
+    </svg>`
+  },
+  {
+    id: 'hamper',
+    x: 72, y: 50, w: 24, h: 40, depth: 1.6,
+    svg: `<svg viewBox="0 0 90 110" preserveAspectRatio="none">
+      <polygon points="10,20 80,20 72,104 18,104" fill="#475569" stroke="#94a3b8" stroke-width="3"/>
+      <rect x="6" y="14" width="78" height="10" rx="4" fill="#64748b"/>
+      <line x1="16" y1="44" x2="74" y2="44" stroke="#334155" stroke-width="3"/>
+      <line x1="18" y1="68" x2="72" y2="68" stroke="#334155" stroke-width="3"/>
+      <path d="M18 14 Q32 0 46 12 Q60 0 74 14 Z" fill="#f472b6"/>
+    </svg>`
+  }
 ];
 
 export class PoppyGame {
-  constructor(container, level, alreadyFoundToy, onFindToy, onWin, onLoss) {
+  constructor(container, level, alreadyFoundToy, onFindToy, onWin) {
     this.container = container;
     this.level = level;
     this.alreadyFoundToy = alreadyFoundToy;
     this.toyCollected = alreadyFoundToy;
     this.onFindToy = onFindToy;
     this.onWin = onWin;
-    this.onLoss = onLoss;
 
     this.roundsNeeded = level.poppyRounds || 3;
     this.roundsFound = 0;
-    this.maxStartles = level.maxStartles || 4;
-    this.startles = 0;
 
-    this.tiltX = 0; // -1 to 1
-    this.tiltY = 0; // -1 to 1
+    this.tiltX = 0;
+    this.tiltY = 0;
     this.lastBeta = null;
     this.lastGamma = null;
     this.lastDrag = null;
     this.cooldownUntil = 0;
     this.finished = false;
-    this.gyroActive = false;
 
     this.hidingSpot = null;
     this.poppyOffset = { dx: 0, dy: 0 };
@@ -52,16 +103,6 @@ export class PoppyGame {
     this.attachEvents();
   }
 
-  pickToySpot() {
-    if (!this.level.hiddenToy || this.toyCollected) {
-      this.toySpot = null;
-      return;
-    }
-    const count = Math.min(PROPS.length, this.level.propCount || 5);
-    const pool = PROPS.slice(0, count).filter(p => !this.hidingSpot || p.id !== this.hidingSpot.id);
-    this.toySpot = pool[Math.floor(Math.random() * pool.length)] || PROPS[0];
-  }
-
   destroy() {
     window.removeEventListener('deviceorientation', this.boundOrientation);
   }
@@ -75,19 +116,27 @@ export class PoppyGame {
     } while (this.hidingSpot && next.id === this.hidingSpot.id && pool.length > 1);
 
     this.hidingSpot = next;
-    // Offset Poppy slightly behind the prop so tilting reveals her!
-    const angle = Math.random() * Math.PI * 2;
+    // Place Poppy near the edge of the prop so she's easy to spot when peeking!
+    const side = Math.random() < 0.5 ? -1 : 1;
     this.poppyOffset = {
-      dx: Math.cos(angle) * 14,
-      dy: Math.sin(angle) * 10
+      dx: side * (next.w * 0.42),
+      dy: (Math.random() - 0.5) * 8
     };
   }
 
+  pickToySpot() {
+    if (!this.level.hiddenToy || this.toyCollected) {
+      this.toySpot = null;
+      return;
+    }
+    const count = Math.min(PROPS.length, this.level.propCount || 5);
+    const pool = PROPS.slice(0, count).filter(p => !this.hidingSpot || p.id !== this.hidingSpot.id);
+    this.toySpot = pool[Math.floor(Math.random() * pool.length)] || PROPS[0];
+  }
+
   attachEvents() {
-    // Try listening immediately (works on Android & non-iOS)
     if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== 'function') {
       window.addEventListener('deviceorientation', this.boundOrientation);
-      this.gyroActive = true;
     }
 
     const stage = this.container.querySelector('.poppy-stage');
@@ -107,8 +156,8 @@ export class PoppyGame {
         this.lastDrag = { x: e.clientX, y: e.clientY, t: performance.now() };
 
         this.updateParallax();
-        if (speed > (this.level.speedLimit || 1.35)) {
-          this.triggerStartle();
+        if (speed > (this.level.speedLimit || 1.4)) {
+          this.scurryPoppy();
         }
       });
       stage.addEventListener('pointerup', () => {
@@ -124,9 +173,7 @@ export class PoppyGame {
             const res = await DeviceOrientationEvent.requestPermission();
             if (res === 'granted') {
               window.addEventListener('deviceorientation', this.boundOrientation);
-              this.gyroActive = true;
-              tiltBtn.textContent = '📱 Tilt Active!';
-              tiltBtn.disabled = true;
+              tiltBtn.remove();
             }
           } catch {}
         }
@@ -149,8 +196,8 @@ export class PoppyGame {
         if (this.finished || this.toyCollected) return;
         this.toyCollected = true;
         toyBtn.remove();
-        const toyName = ITEMS[this.level.hiddenToy]?.name || 'New Toy';
-        this.showStatus(`🎁 Found ${toyName}! Added to Riker's tile pool!`, 'good');
+        const toyName = ITEMS[this.level.hiddenToy]?.name || 'Toy';
+        this.showStatus(`🎁 Found ${toyName}!`, 'good');
         if (navigator.vibrate) navigator.vibrate([15, 25, 15]);
         if (this.onFindToy) this.onFindToy(this.level.hiddenToy);
       });
@@ -170,47 +217,34 @@ export class PoppyGame {
     this.lastBeta = e.beta;
     this.lastGamma = e.gamma;
 
-    // Map gentle tilt (-30..30 deg) to -1..1
-    this.tiltX = clamp(e.gamma / 28, -1, 1);
-    this.tiltY = clamp((e.beta - 35) / 28, -1, 1);
+    this.tiltX = clamp(e.gamma / 26, -1, 1);
+    this.tiltY = clamp((e.beta - 35) / 26, -1, 1);
     this.updateParallax();
 
     const delta = Math.hypot(dBeta, dGamma);
     if (delta > (this.level.gyroJerkLimit || 8.5)) {
-      this.triggerStartle();
+      this.scurryPoppy();
     }
   }
 
-  triggerStartle() {
+  scurryPoppy() {
     const now = performance.now();
     if (now < this.cooldownUntil || this.finished) return;
-    this.cooldownUntil = now + 1100;
-
-    this.startles++;
-    this.showStatus('⚠️ Too fast! Shy Poppy darted away!', 'warn');
-    if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
-
-    if (this.startles >= this.maxStartles) {
-      this.finished = true;
-      this.destroy();
-      setTimeout(() => this.onLoss(this.roundsFound, this.roundsNeeded), 550);
-      return;
-    }
-
+    this.cooldownUntil = now + 900;
+    this.showStatus('~scurry~', '');
     this.pickNewHidingSpot();
-    this.updateUI();
+    this.positionPoppy();
   }
 
   handleFoundPoppy() {
     this.roundsFound++;
     if (navigator.vibrate) navigator.vibrate(18);
-    this.showStatus(`💚 Found Poppy! (${this.roundsFound}/${this.roundsNeeded})`, 'good');
+    this.showStatus(`Mrrp! ♥ (${this.roundsFound}/${this.roundsNeeded})`, 'good');
 
     if (this.roundsFound >= this.roundsNeeded) {
       this.finished = true;
       this.destroy();
-      const stars = this.startles === 0 ? 3 : this.startles === 1 ? 2 : 1;
-      setTimeout(() => this.onWin(stars, this.startles, this.toyCollected && !this.alreadyFoundToy), 650);
+      setTimeout(() => this.onWin(3, this.toyCollected && !this.alreadyFoundToy), 550);
       return;
     }
 
@@ -227,25 +261,23 @@ export class PoppyGame {
 
   updateUI() {
     const foundEl = this.container.querySelector('#poppy-found-count');
-    const calmEl = this.container.querySelector('#poppy-calm-count');
     if (foundEl) foundEl.textContent = `${this.roundsFound} / ${this.roundsNeeded}`;
-    if (calmEl) calmEl.textContent = `${this.maxStartles - this.startles} left`;
     this.positionPoppy();
   }
 
   positionPoppy() {
     const poppyEl = this.container.querySelector('#poppy-target');
     if (poppyEl && this.hidingSpot) {
-      const px = this.hidingSpot.x + this.hidingSpot.w * 0.25 + this.poppyOffset.dx * 0.35;
-      const py = this.hidingSpot.y + this.hidingSpot.h * 0.28 + this.poppyOffset.dy * 0.35;
-      poppyEl.style.left = `${px}%`;
-      poppyEl.style.top = `${py}%`;
+      const cx = this.hidingSpot.x + this.hidingSpot.w * 0.36 + this.poppyOffset.dx;
+      const cy = this.hidingSpot.y + this.hidingSpot.h * 0.25 + this.poppyOffset.dy;
+      poppyEl.style.left = `${clamp(cx, 6, 82)}%`;
+      poppyEl.style.top = `${clamp(cy, 6, 76)}%`;
     }
 
     const toyEl = this.container.querySelector('#toy-target');
     if (toyEl && this.toySpot) {
-      toyEl.style.left = `${this.toySpot.x + this.toySpot.w * 0.28}%`;
-      toyEl.style.top = `${this.toySpot.y + this.toySpot.h * 0.28}%`;
+      toyEl.style.left = `${clamp(this.toySpot.x + this.toySpot.w * 0.3, 6, 84)}%`;
+      toyEl.style.top = `${clamp(this.toySpot.y + this.toySpot.h * 0.25, 6, 78)}%`;
     }
   }
 
@@ -253,8 +285,8 @@ export class PoppyGame {
     const props = this.container.querySelectorAll('.poppy-prop');
     props.forEach((el) => {
       const depth = Number(el.dataset.depth || 1.2);
-      const tx = this.tiltX * 26 * depth;
-      const ty = this.tiltY * 18 * depth;
+      const tx = this.tiltX * 30 * depth;
+      const ty = this.tiltY * 22 * depth;
       el.style.transform = `translate(${tx}px, ${ty}px)`;
     });
   }
@@ -267,43 +299,41 @@ export class PoppyGame {
     this.container.innerHTML = `
       <div class="poppy-wrap">
         <div class="poppy-hud">
-          <span>🐾 Found: <strong id="poppy-found-count">${this.roundsFound} / ${this.roundsNeeded}</strong></span>
-          <span>🤫 Calm: <strong id="poppy-calm-count">${this.maxStartles - this.startles} left</strong></span>
+          <span>🐾 <strong id="poppy-found-count">${this.roundsFound} / ${this.roundsNeeded}</strong></span>
+          <span id="poppy-status" class="poppy-status">~ ~ ~</span>
         </div>
-        <div id="poppy-status" class="poppy-status">Tilt slowly (or drag gently) to peek behind furniture!</div>
-        ${needsIosPerm ? '<button id="btn-enable-tilt" class="btn-secondary poppy-tilt-btn">📱 Tap to Enable Phone Tilt</button>' : ''}
+        ${needsIosPerm ? '<button id="btn-enable-tilt" class="btn-secondary poppy-tilt-btn">📱 Enable Tilt</button>' : ''}
         <div class="poppy-stage">
-          <!-- Poppy hiding behind the furniture layer -->
-          <button id="poppy-target" class="poppy-target" aria-label="Tap Poppy">
-            <svg viewBox="0 0 64 64" width="54" height="54">
-              <ellipse cx="32" cy="40" rx="16" ry="12" fill="#94a3b8"/>
+          <!-- Poppy peeking out with glowing emerald eyes -->
+          <button id="poppy-target" class="poppy-target poppy-glow" aria-label="Pet Poppy">
+            <svg viewBox="0 0 64 64" width="60" height="60">
+              <ellipse cx="32" cy="40" rx="15" ry="12" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.2"/>
               <ellipse cx="32" cy="44" rx="8" ry="8" fill="#f8fafc"/>
-              <circle cx="32" cy="25" r="12" fill="#94a3b8"/>
-              <polygon points="21,19 23,7 29,15" fill="#94a3b8"/>
-              <polygon points="35,15 41,7 43,19" fill="#94a3b8"/>
-              <polygon points="22.5,17.5 23.8,10 27.5,15" fill="#fbcfe8"/>
-              <polygon points="36.5,15 40.2,10 41.5,17.5" fill="#fbcfe8"/>
+              <circle cx="32" cy="25" r="12.5" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.2"/>
+              <polygon points="21,19 23,6 29,15" fill="#94a3b8"/>
+              <polygon points="35,15 41,6 43,19" fill="#94a3b8"/>
+              <polygon points="22.5,17.5 23.8,9.5 27.5,15" fill="#fbcfe8"/>
+              <polygon points="36.5,15 40.2,9.5 41.5,17.5" fill="#fbcfe8"/>
               <ellipse cx="32" cy="29" rx="6.5" ry="4.5" fill="#f8fafc"/>
-              <circle cx="27" cy="23.5" r="2.2" fill="#10b981"/>
-              <circle cx="37" cy="23.5" r="2.2" fill="#10b981"/>
-              <circle cx="27" cy="23.5" r="1" fill="#0f172a"/>
-              <circle cx="37" cy="23.5" r="1" fill="#0f172a"/>
+              <circle cx="27" cy="23.5" r="2.6" fill="#34d399"/>
+              <circle cx="37" cy="23.5" r="2.6" fill="#34d399"/>
+              <circle cx="27" cy="23.5" r="1.1" fill="#0f172a"/>
+              <circle cx="37" cy="23.5" r="1.1" fill="#0f172a"/>
               <polygon points="30.5,27 33.5,27 32,29" fill="#fb7185"/>
             </svg>
           </button>
 
-          <!-- Hidden Collectible Toy (if not yet found) -->
+          <!-- Hidden Collectible Toy -->
           ${this.toySpot && this.level.hiddenToy && ITEMS[this.level.hiddenToy] ? `
             <button id="toy-target" class="poppy-target toy-target" aria-label="Collect hidden toy">
-              <div style="width:42px;height:42px">${ITEMS[this.level.hiddenToy].svg}</div>
+              <div style="width:44px;height:44px">${ITEMS[this.level.hiddenToy].svg}</div>
             </button>
           ` : ''}
 
-          <!-- Foreground Parallax Furniture Layer -->
+          <!-- Drawn SVG Foreground Parallax Furniture -->
           ${props.map(p => `
-            <div class="poppy-prop" data-depth="${p.depth}" style="left:${p.x}%; top:${p.y}%; width:${p.w}%; height:${p.h}%; background:${p.color};">
-              <span class="prop-icon">${p.icon}</span>
-              <span class="prop-label">${p.label}</span>
+            <div class="poppy-prop-svg poppy-prop" data-depth="${p.depth}" style="left:${p.x}%; top:${p.y}%; width:${p.w}%; height:${p.h}%;">
+              ${p.svg}
             </div>
           `).join('')}
         </div>

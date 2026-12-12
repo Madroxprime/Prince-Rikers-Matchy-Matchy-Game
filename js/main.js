@@ -255,12 +255,13 @@ async function startLevel(levelId) {
   tipBar.textContent = currentLevel.tip;
 
   if (currentLevel.mode === 'poppy') {
+    tipBar.style.display = 'none';
     thoughtBubbleWrap.style.display = 'none';
     roomStageEl.style.display = 'none';
     poppyContainer.classList.remove('hidden');
-    hudDbText.textContent = '🐾 Poppy Hide & Seek';
+    hudDbText.textContent = '🐾 Poppy';
     hudBar.style.width = '100%';
-    hudMoves.textContent = '🤫';
+    hudMoves.textContent = '🐾';
     hudBlockerGoal.style.display = 'none';
 
     const alreadyFound = currentLevel.hiddenToy
@@ -278,12 +279,12 @@ async function startLevel(levelId) {
           saveProgress();
         }
       },
-      (stars, startles, foundNewToy) => finishPoppyWin(stars, startles, foundNewToy),
-      (found, needed) => finishPoppyLoss(found, needed)
+      (stars, foundNewToy) => finishPoppyWin(stars, foundNewToy)
     );
     return;
   }
 
+  tipBar.style.display = '';
   thoughtBubbleWrap.style.display = '';
   roomStageEl.style.display = '';
   poppyContainer.classList.add('hidden');
@@ -324,7 +325,7 @@ async function startLevel(levelId) {
   scheduleHint();
 }
 
-function finishPoppyWin(stars, startles, foundNewToy = false) {
+function finishPoppyWin(stars, foundNewToy = false) {
   const prevTotalStars = getTotalStars();
   progress.stars[currentLevel.id] = Math.max(progress.stars[currentLevel.id] || 0, stars);
   if (currentLevel.id >= progress.unlocked && currentLevel.id < LEVELS.length) {
@@ -336,36 +337,17 @@ function finishPoppyWin(stars, startles, foundNewToy = false) {
   const toyName = foundNewToy && currentLevel.hiddenToy ? ITEMS[currentLevel.hiddenToy]?.name : null;
 
   modalEmoji.textContent = '🐾';
-  modalTitle.textContent = 'Poppy Coaxed Out!';
+  modalTitle.textContent = 'Poppy Found!';
   modalStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
   modalMsg.style.whiteSpace = 'pre-line';
   modalMsg.textContent =
-    (startles === 0 ? 'Pure stealth! Poppy wasn’t startled once!' : `Found Poppy with ${startles} startle${startles === 1 ? '' : 's'}!`) +
-    (toyName ? `\n\n🎁 Added ${toyName} to Riker's Match-3 tile pool!` : '') +
+    (toyName ? `🎁 Added ${toyName} to Riker's Match-3 tile pool!` : 'Mrrp! ♥') +
     (newlyUnlocked.length ? `\n\n🎉 New Riker Unlock: ${newlyUnlocked.map(u => `${u.icon} ${u.name}`).join(', ')}!` : '');
 
   modalBtnSecondary.style.display = '';
   const hasNext = currentLevel.id < LEVELS.length;
   modalBtnPrimary.textContent = hasNext ? `Next: Night ${currentLevel.id + 1}` : 'Play Again';
   modalBtnPrimary.onclick = () => startLevel(hasNext ? currentLevel.id + 1 : 1);
-  modalBtnSecondary.textContent = 'Level Map';
-  modalBtnSecondary.onclick = () => {
-    modalOverlay.classList.add('hidden');
-    showHome();
-  };
-  modalOverlay.classList.remove('hidden');
-}
-
-function finishPoppyLoss(found, needed) {
-  modalBtnSecondary.style.display = '';
-  modalEmoji.textContent = '💨';
-  modalTitle.textContent = 'Poppy Bolted!';
-  modalStars.textContent = '☆☆☆';
-  modalMsg.style.whiteSpace = '';
-  modalMsg.textContent = `You found Poppy ${found} / ${needed} times before she got too startled. Try tilting even slower!`;
-
-  modalBtnPrimary.textContent = 'Try Night Again';
-  modalBtnPrimary.onclick = () => startLevel(currentLevel.id);
   modalBtnSecondary.textContent = 'Level Map';
   modalBtnSecondary.onclick = () => {
     modalOverlay.classList.add('hidden');

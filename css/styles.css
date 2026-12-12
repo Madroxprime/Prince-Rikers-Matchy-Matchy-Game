@@ -995,6 +995,24 @@ html, body {
   filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.75));
 }
 
+.poppy-glow {
+  filter: drop-shadow(0 0 10px rgba(52, 211, 153, 0.75));
+}
+
+.poppy-prop-svg {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  transition: transform 0.08s ease-out;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5));
+}
+
+.poppy-prop-svg svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 .poppy-prop {
   position: absolute;
   border-radius: 14px;

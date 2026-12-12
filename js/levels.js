@@ -39,13 +39,12 @@ export const LEVELS = [
     name: "Poppy's Hide & Seek",
     mode: 'poppy',
     poppy: true,
-    hiddenToy: 'rabbitsfoot',
+    hiddenToy: 'spring',
     poppyRounds: 3,
-    maxStartles: 4,
     propCount: 4,
     speedLimit: 1.5,
     gyroJerkLimit: 9.5,
-    tip: "Poppy Mode! Tilt slowly to find Poppy & the hidden Rabbit's Foot!"
+    tip: ''
   },
   {
     id: 5,
@@ -104,13 +103,12 @@ export const LEVELS = [
     name: 'Shy Huntress',
     mode: 'poppy',
     poppy: true,
-    hiddenToy: 'spring',
+    hiddenToy: 'catnipmouse',
     poppyRounds: 4,
-    maxStartles: 3,
     propCount: 5,
     speedLimit: 1.25,
     gyroJerkLimit: 7.5,
-    tip: 'Poppy Mode! Find Poppy & the hidden Plastic Spring!'
+    tip: ''
   },
   {
     id: 9,
@@ -168,13 +166,12 @@ export const LEVELS = [
     name: 'Stealth Master',
     mode: 'poppy',
     poppy: true,
-    hiddenToy: 'catnipmouse',
-    poppyRounds: 5,
-    maxStartles: 3,
+    hiddenToy: 'tennisball',
+    poppyRounds: 4,
     propCount: 6,
-    speedLimit: 1.05,
+    speedLimit: 1.1,
     gyroJerkLimit: 6.5,
-    tip: 'Poppy Mode! Find Poppy & the hidden Mouse Toy!'
+    tip: ''
   },
   {
     id: 13,
@@ -241,12 +238,11 @@ export const LEVELS = [
     name: "Poppy's Toy Stash",
     mode: 'poppy',
     poppy: true,
-    hiddenToy: 'tennisball',
+    hiddenToy: 'rainbowribbon',
     poppyRounds: 5,
-    maxStartles: 3,
     propCount: 6,
     speedLimit: 1.0,
     gyroJerkLimit: 6.0,
-    tip: 'Poppy Mode! Find Poppy & the hidden Tennis Ball!'
+    tip: ''
   }
 ];
